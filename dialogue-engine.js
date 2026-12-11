@@ -2,6 +2,16 @@
 (function(root){
   'use strict';
   const normalize = text => String(text||'').toLowerCase().replace(/[\s，。！？、,.!?：:;；“”‘’'"-]/g,'');
+  function cmfRoute(q, last){
+    if(/结构|怎么做出|组成|多少毫米|多宽|宽.*mm|how.*built|madeof|mounted/.test(q))return 'cmf_wall_structure';
+    if(/重要|为什么|有什么用|影响|价值|matter|important|why/.test(q))return 'cmf_why_matters';
+    if(/分别|什么意思|是什么意思|代表|三个字母|定义|standfor|standsfor|explaincmf|whatiscmf/.test(q))return 'cmf_definition';
+    if(/增材|3d打印|fdm|sla|mjf|sls|slm|polyjet|dlp|材料.*对应|additive/.test(q))return 'cmf_additive_materials';
+    if(/减材|车削|钣金|硅胶模|注塑|激光切割对应|subtractive/.test(q))return 'cmf_subtractive_materials';
+    if(/分类|哪些材料|材料.*类| categorize|categories/.test(q))return 'cmf_material_categories';
+    if(/工艺|制造方法|有哪些.*工艺|fabricationmethod|process/.test(q))return 'cmf_fabrication_methods';
+    return 'cmf_wall_intro';
+  }
   function routeImpl(text, language, context={}) {
     const q=normalize(text), last=context.lastId;
     if(!q)return {action:'empty'};
@@ -11,6 +21,7 @@
     if(/结束对话|结束参观|再见|拜拜|goodbye|bye|endconversation|endtour/.test(q))return {action:'answer',id:'farewell',end:true};
     if(/带.*参观|开始导览|开始参观|starttour|showmearound|takemeonatour/.test(q))return {action:'answer',id:'tour_start',tour:true};
     if(/安全|注意|须知|规则|safety|rules|careful/.test(q))return {action:'answer',id:'visit_rules'};
+    if(/cmf墙|这面墙|材料墙|这面材料墙|展板|样品盒|墙上的材料|cmf.*(是什么|什么|意思|展示|重要|定义|分类)|什么是cmf|为什么cmf|cmf.*standfor|what.*cmf|cmfwall|thewall|displayboard|materialwall|增材|减材|成形工艺|材料怎么分类|工艺对应.*材料|additive|subtractive/.test(q))return {action:'answer',id:cmfRoute(q,last)};
     if(/fablab|fab实验室|unncfab|什么实验室|whatisfab|whatisunncfab|whatkindoflab/.test(q))return {action:'answer',id:'fab_overview'};
     if(/3d打印|激光切割|数字制造|cnc|数控机床|电路板|嵌入式|有哪些.*技术|有什么设备|哪些设备|什么设备|能做.*制作|fabrication|3dprint|lasercut|what.*equipment|what.*technolog/.test(q))return {action:'answer',id:'fabrication_tech'};
     if(/仪器|设备|器材|equipment|instrument|machine/.test(q))return {action:'answer',id:'equipment'};

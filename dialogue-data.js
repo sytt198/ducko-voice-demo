@@ -4,6 +4,364 @@ window.DUCKO_DIALOGUE = {
   "answer_mode": "curated_faq",
   "entries": [
     {
+      "id": "cmf_wall_intro",
+      "title": {
+        "zh": "CMF墙展示什么",
+        "en": "What the CMF wall shows"
+      },
+      "questions": {
+        "zh": [
+          "CMF墙是什么",
+          "这面墙展示什么",
+          "能讲讲这面材料墙吗",
+          "CMF墙有什么内容",
+          "这面展板是关于什么的"
+        ],
+        "en": [
+          "What is the CMF wall",
+          "What does this material wall show",
+          "Tell me about the CMF wall",
+          "What is on this display board"
+        ]
+      },
+      "answer": {
+        "zh": "这面 CMF 墙是实验室的材料与工艺展示墙。展板把制造工艺和对应材料放在一起，右侧按陶瓷、塑料、金属、复合材料和木材分类列出材料，旁边还有一段 CMF 概念说明。我可以按工艺或者按材料给你讲。",
+        "en": "This CMF wall is the lab's material and process display. It pairs fabrication methods with the materials they use, lists materials by ceramic, plastic, metal, composite and wood on the right, and includes a short CMF explanation. I can walk you through it by process or by material."
+      },
+      "sources": [
+        {
+          "title": "DESIGN INFO6JUN25.pdf · 页 1（UNIVERSITY(1).zip）",
+          "url": "E:/语料库/UNNC实验室/UNIVERSITY(1).zip → UNIVERSITY/DESIGN INFO6JUN25.pdf",
+          "kind": "official",
+          "checked_at": "2026-11-20"
+        }
+      ],
+      "audio": {
+        "zh": {
+          "warm": "audio/dialogue/cmf_wall_intro-zh-warm.mp3",
+          "happy": "audio/dialogue/cmf_wall_intro-zh-happy.mp3",
+          "calm": "audio/dialogue/cmf_wall_intro-zh-calm.mp3"
+        },
+        "en": {
+          "warm": "audio/dialogue/cmf_wall_intro-en-warm.mp3",
+          "happy": "audio/dialogue/cmf_wall_intro-en-happy.mp3",
+          "calm": "audio/dialogue/cmf_wall_intro-en-calm.mp3"
+        }
+      }
+    },
+    {
+      "id": "cmf_definition",
+      "title": {
+        "zh": "CMF分别指什么",
+        "en": "What CMF stands for"
+      },
+      "questions": {
+        "zh": [
+          "CMF是什么意思",
+          "CMF分别指什么",
+          "什么是颜色和材料和表面处理",
+          "CMF三个字母代表什么"
+        ],
+        "en": [
+          "What does CMF stand for",
+          "What are color material and finish",
+          "Explain CMF"
+        ]
+      },
+      "answer": {
+        "zh": "CMF 是颜色 Color、材料 Material 和表面处理 Finish 的缩写。颜色影响情绪和品牌印象；材料决定耐用度、手感和环保性；表面处理指哑光、亮光、纹理这些表面效果。展板把它比作产品外观和触感的配方。",
+        "en": "CMF stands for Color, Material and Finish. Color shapes mood and brand impression; material affects durability, touch and sustainability; finish covers matte, glossy or textured surfaces. The board calls it the recipe for how a product looks and feels."
+      },
+      "sources": [
+        {
+          "title": "DESIGN INFO6JUN25.pdf · 页 1（UNIVERSITY(1).zip）",
+          "url": "E:/语料库/UNNC实验室/UNIVERSITY(1).zip → UNIVERSITY/DESIGN INFO6JUN25.pdf",
+          "kind": "official",
+          "checked_at": "2026-11-20"
+        }
+      ],
+      "audio": {
+        "zh": {
+          "warm": "audio/dialogue/cmf_definition-zh-warm.mp3",
+          "happy": "audio/dialogue/cmf_definition-zh-happy.mp3",
+          "calm": "audio/dialogue/cmf_definition-zh-calm.mp3"
+        },
+        "en": {
+          "warm": "audio/dialogue/cmf_definition-en-warm.mp3",
+          "happy": "audio/dialogue/cmf_definition-en-happy.mp3",
+          "calm": "audio/dialogue/cmf_definition-en-calm.mp3"
+        }
+      }
+    },
+    {
+      "id": "cmf_why_matters",
+      "title": {
+        "zh": "为什么CMF重要",
+        "en": "Why CMF matters"
+      },
+      "questions": {
+        "zh": [
+          "为什么CMF重要",
+          "CMF有什么用",
+          "CMF对产品设计有什么影响",
+          "CMF为什么影响品牌"
+        ],
+        "en": [
+          "Why does CMF matter",
+          "Why is CMF important in product design",
+          "How does CMF affect a brand"
+        ]
+      },
+      "answer": {
+        "zh": "展板上的说法是：CMF 不只是好看，它关系到产品开发——能让产品更突出、更好用、显得更高品质；用可持续材料也表达了环保关怀；而一致的外观能加强品牌识别。",
+        "en": "According to the board, CMF is not just about looks: it helps products stand out, makes them easier and more enjoyable to use, and can signal quality. Sustainable materials show environmental care, and a consistent look strengthens brand recognition."
+      },
+      "sources": [
+        {
+          "title": "DESIGN INFO6JUN25.pdf · 页 1（UNIVERSITY(1).zip）",
+          "url": "E:/语料库/UNNC实验室/UNIVERSITY(1).zip → UNIVERSITY/DESIGN INFO6JUN25.pdf",
+          "kind": "official",
+          "checked_at": "2026-11-20"
+        }
+      ],
+      "audio": {
+        "zh": {
+          "warm": "audio/dialogue/cmf_why_matters-zh-warm.mp3",
+          "happy": "audio/dialogue/cmf_why_matters-zh-happy.mp3",
+          "calm": "audio/dialogue/cmf_why_matters-zh-calm.mp3"
+        },
+        "en": {
+          "warm": "audio/dialogue/cmf_why_matters-en-warm.mp3",
+          "happy": "audio/dialogue/cmf_why_matters-en-happy.mp3",
+          "calm": "audio/dialogue/cmf_why_matters-en-calm.mp3"
+        }
+      }
+    },
+    {
+      "id": "cmf_fabrication_methods",
+      "title": {
+        "zh": "展板上有哪些制造工艺",
+        "en": "Fabrication methods on the wall"
+      },
+      "questions": {
+        "zh": [
+          "CMF墙上有哪些制造工艺",
+          "展板列了哪些工艺",
+          "有哪些增材和减材工艺",
+          "墙上有哪些加工方式"
+        ],
+        "en": [
+          "What fabrication methods are on the CMF wall",
+          "Which processes are shown",
+          "What manufacturing methods are listed"
+        ]
+      },
+      "answer": {
+        "zh": "展板中部按工艺列出激光切割、车削、CNC 数控加工、钣金、硅胶模、注塑，以及 FDM、SLA、MJF、SLS、SLM、PolyJet 和 DLP/LCD 等增材工艺；边缘竖排文字把它们分成材料制造、减材制造、等材制造和增材制造几组。这里展示的是工艺类别，不代表实验室的全部设备能力。",
+        "en": "The middle of the board lists laser cutting, lathe, CNC, sheet metal, silicone moulding and injection moulding, alongside additive processes such as FDM, SLA, MJF, SLS, SLM, PolyJet and DLP/LCD. Side labels group them into material, subtractive, equal-material and additive manufacturing. These are categories on display, not a full equipment inventory."
+      },
+      "sources": [
+        {
+          "title": "DESIGN INFO6JUN25.pdf · 页 1（UNIVERSITY(1).zip）",
+          "url": "E:/语料库/UNNC实验室/UNIVERSITY(1).zip → UNIVERSITY/DESIGN INFO6JUN25.pdf",
+          "kind": "official",
+          "checked_at": "2026-11-20"
+        }
+      ],
+      "audio": {
+        "zh": {
+          "warm": "audio/dialogue/cmf_fabrication_methods-zh-warm.mp3",
+          "happy": "audio/dialogue/cmf_fabrication_methods-zh-happy.mp3",
+          "calm": "audio/dialogue/cmf_fabrication_methods-zh-calm.mp3"
+        },
+        "en": {
+          "warm": "audio/dialogue/cmf_fabrication_methods-en-warm.mp3",
+          "happy": "audio/dialogue/cmf_fabrication_methods-en-happy.mp3",
+          "calm": "audio/dialogue/cmf_fabrication_methods-en-calm.mp3"
+        }
+      }
+    },
+    {
+      "id": "cmf_additive_materials",
+      "title": {
+        "zh": "增材工艺对应哪些材料",
+        "en": "Materials for additive processes"
+      },
+      "questions": {
+        "zh": [
+          "3D打印有哪些材料",
+          "FDM能打什么材料",
+          "SLA用的什么材料",
+          "SLM能加工什么金属",
+          "增材制造有哪些材料"
+        ],
+        "en": [
+          "What materials can 3D printing use",
+          "Which materials for FDM and SLS",
+          "What metals does SLM use"
+        ]
+      },
+      "answer": {
+        "zh": "按展板标注：FDM 对应 PP、PA 加玻纤、PA 加碳纤、ABS 加碳纤和 PLA 加木粉；SLA 用树脂；MJF 和 SLS 用 PP、PA 加玻纤或碳纤；SLM 用不锈钢、铜、铝、钛；PolyJet 用树脂；DLP/LCD 对应 TPU。这是展板上的对应关系，具体能不能打样请问现场工作人员。",
+        "en": "The board maps FDM to PP, glass- or carbon-filled PA, carbon-filled ABS and wood-filled PLA; SLA to resin; MJF and SLS to PP and filled PA; SLM to stainless steel, copper, aluminium and titanium; PolyJet to resin; and DLP/LCD to TPU. These are the board's pairings — ask staff about actual sample capability."
+      },
+      "sources": [
+        {
+          "title": "DESIGN INFO6JUN25.pdf · 页 1（UNIVERSITY(1).zip）",
+          "url": "E:/语料库/UNNC实验室/UNIVERSITY(1).zip → UNIVERSITY/DESIGN INFO6JUN25.pdf",
+          "kind": "official",
+          "checked_at": "2026-11-20"
+        }
+      ],
+      "audio": {
+        "zh": {
+          "warm": "audio/dialogue/cmf_additive_materials-zh-warm.mp3",
+          "happy": "audio/dialogue/cmf_additive_materials-zh-happy.mp3",
+          "calm": "audio/dialogue/cmf_additive_materials-zh-calm.mp3"
+        },
+        "en": {
+          "warm": "audio/dialogue/cmf_additive_materials-en-warm.mp3",
+          "happy": "audio/dialogue/cmf_additive_materials-en-happy.mp3",
+          "calm": "audio/dialogue/cmf_additive_materials-en-calm.mp3"
+        }
+      }
+    },
+    {
+      "id": "cmf_subtractive_materials",
+      "title": {
+        "zh": "减材与成形工艺对应材料",
+        "en": "Materials for subtractive and forming processes"
+      },
+      "questions": {
+        "zh": [
+          "激光切割能切什么材料",
+          "CNC能加工什么",
+          "钣金用什么材料",
+          "注塑有哪些材料",
+          "硅胶模用什么材料"
+        ],
+        "en": [
+          "What can laser cutting cut",
+          "Which materials for CNC and sheet metal",
+          "What materials are injection moulded"
+        ]
+      },
+      "answer": {
+        "zh": "展板上写的是：激光切割对应亚克力、不锈钢、铝和胶合板；车削和 CNC 对应碳材料、PP、不锈钢、铜、铝、钛；钣金对应不锈钢、铝和锌；硅胶模用硅胶；注塑对应 PP、PA 加玻纤、PA 加碳纤、ABS 加 PC 和 ABS 加玻纤。这些是展板标注，不是对外加工承诺。",
+        "en": "On the board, laser cutting pairs with acrylic, stainless steel, aluminium and plywood; lathe and CNC with carbon, PP, stainless steel, copper, aluminium and titanium; sheet metal with stainless steel, aluminium and zinc; silicone moulding with silicone; and injection moulding with PP and reinforced engineering plastics. These are labels on the display, not a service promise."
+      },
+      "sources": [
+        {
+          "title": "DESIGN INFO6JUN25.pdf · 页 1（UNIVERSITY(1).zip）",
+          "url": "E:/语料库/UNNC实验室/UNIVERSITY(1).zip → UNIVERSITY/DESIGN INFO6JUN25.pdf",
+          "kind": "official",
+          "checked_at": "2026-11-20"
+        }
+      ],
+      "audio": {
+        "zh": {
+          "warm": "audio/dialogue/cmf_subtractive_materials-zh-warm.mp3",
+          "happy": "audio/dialogue/cmf_subtractive_materials-zh-happy.mp3",
+          "calm": "audio/dialogue/cmf_subtractive_materials-zh-calm.mp3"
+        },
+        "en": {
+          "warm": "audio/dialogue/cmf_subtractive_materials-en-warm.mp3",
+          "happy": "audio/dialogue/cmf_subtractive_materials-en-happy.mp3",
+          "calm": "audio/dialogue/cmf_subtractive_materials-en-calm.mp3"
+        }
+      }
+    },
+    {
+      "id": "cmf_material_categories",
+      "title": {
+        "zh": "墙上的材料怎么分类",
+        "en": "How materials are classified on the wall"
+      },
+      "questions": {
+        "zh": [
+          "CMF墙上材料怎么分类",
+          "有哪些塑料材料",
+          "有哪些金属材料",
+          "墙上的复合材料有哪些",
+          "材料图表里有什么"
+        ],
+        "en": [
+          "How are materials classified on the wall",
+          "What plastics are listed",
+          "What metals are on the chart",
+          "Which composites are shown"
+        ]
+      },
+      "answer": {
+        "zh": "右侧图表把材料分成五类：陶瓷类有陶瓷和石英；塑料类有 ABS、ASA、亚克力、尼龙、PA11、PA12、PEEK、PETG、PLA、POM、PP、PU、树脂和 TPU 等；金属类有 316L、铝、铜、不锈钢、钢片、钛、钨和锌片；复合材料有碳纤维和玻纤增强尼龙、石墨和木塑等；木材类有樱桃木、胶合板和胡桃木。",
+        "en": "The chart groups materials into five families: ceramics such as ceramic and quartz; plastics such as ABS, ASA, acrylic, nylon, PA11, PA12, PEEK, PETG, PLA, POM, PP, PU, resin and TPU; metals such as 316L, aluminium, copper, stainless steel, steel sheet, titanium, tungsten and zinc sheet; composites such as carbon- or glass-fibre reinforced nylon, graphite and wood-plastic; and woods such as cherry, plywood and walnut."
+      },
+      "sources": [
+        {
+          "title": "DESIGN INFO6JUN25.pdf · 页 1（UNIVERSITY(1).zip）",
+          "url": "E:/语料库/UNNC实验室/UNIVERSITY(1).zip → UNIVERSITY/DESIGN INFO6JUN25.pdf",
+          "kind": "official",
+          "checked_at": "2026-11-20"
+        }
+      ],
+      "audio": {
+        "zh": {
+          "warm": "audio/dialogue/cmf_material_categories-zh-warm.mp3",
+          "happy": "audio/dialogue/cmf_material_categories-zh-happy.mp3",
+          "calm": "audio/dialogue/cmf_material_categories-zh-calm.mp3"
+        },
+        "en": {
+          "warm": "audio/dialogue/cmf_material_categories-en-warm.mp3",
+          "happy": "audio/dialogue/cmf_material_categories-en-happy.mp3",
+          "calm": "audio/dialogue/cmf_material_categories-en-calm.mp3"
+        }
+      }
+    },
+    {
+      "id": "cmf_wall_structure",
+      "title": {
+        "zh": "展板的实体结构",
+        "en": "How the display board is built"
+      },
+      "questions": {
+        "zh": [
+          "这面墙是怎么做出来的",
+          "展板由什么组成",
+          "样品盒是什么结构",
+          "CMF墙有多少毫米宽"
+        ],
+        "en": [
+          "How is the CMF wall built",
+          "What is the display board made of",
+          "How are the samples mounted"
+        ]
+      },
+      "answer": {
+        "zh": "从设计装配模型看，零件包括木质六边形长件和短件、亚克力板、发光六边形件、样品盒、隔板、磁吸夹、观察窗和抽屉等；图纸标注宽度约三千八百毫米。这是设计模型里的零件信息，现场实际安装以实物为准。",
+        "en": "The assembly model lists wooden hexagon pieces, acrylic panels, a light-up hexagon, sample boxes, partitions, magnetic clips, windows and drawers; the drawing marks a width of about three thousand eight hundred millimetres. This comes from the design model — the on-site installation is the final reference."
+      },
+      "sources": [
+        {
+          "title": "UNI_asm6JUNE25.stp · BOARD_ASM 装配（UNIVERSITY(1).zip）",
+          "url": "E:/语料库/UNNC实验室/UNIVERSITY(1).zip → UNIVERSITY/UNI_asm6JUNE25.stp",
+          "kind": "official",
+          "checked_at": "2026-11-20"
+        }
+      ],
+      "audio": {
+        "zh": {
+          "warm": "audio/dialogue/cmf_wall_structure-zh-warm.mp3",
+          "happy": "audio/dialogue/cmf_wall_structure-zh-happy.mp3",
+          "calm": "audio/dialogue/cmf_wall_structure-zh-calm.mp3"
+        },
+        "en": {
+          "warm": "audio/dialogue/cmf_wall_structure-en-warm.mp3",
+          "happy": "audio/dialogue/cmf_wall_structure-en-happy.mp3",
+          "calm": "audio/dialogue/cmf_wall_structure-en-calm.mp3"
+        }
+      }
+    },
+    {
       "id": "farewell",
       "title": {
         "zh": "结束对话",

@@ -29,7 +29,20 @@ const cases=[
  ['Where is it?','en',{lastId:'overview'},'location'],
  ['What can you do?','en',{},'abilities'],
  ['What is the tuition fee?','en',{},'unknown'],
- ['明天实验室几点开门','zh',{},'unknown']
+ ['明天实验室几点开门','zh',{},'unknown'],
+ ['CMF墙是什么','zh',{},'cmf_wall_intro'],
+ ['这面墙展示什么','zh',{},'cmf_wall_intro'],
+ ['CMF是什么意思','zh',{},'cmf_definition'],
+ ['CMF三个字母代表什么','zh',{},'cmf_definition'],
+ ['为什么CMF重要','zh',{},'cmf_why_matters'],
+ ['展板上有哪些制造工艺','zh',{},'cmf_fabrication_methods'],
+ ['增材工艺对应哪些材料','zh',{},'cmf_additive_materials'],
+ ['减材与成形工艺对应材料','zh',{},'cmf_subtractive_materials'],
+ ['墙上的材料怎么分类','zh',{},'cmf_material_categories'],
+ ['这面墙是怎么做出来的','zh',{},'cmf_wall_structure'],
+ ['CMF墙有多少毫米宽','zh',{},'cmf_wall_structure'],
+ ['What does CMF stand for','en',{},'cmf_definition'],
+ ['What is the CMF wall','en',{},'cmf_wall_intro']
 ];
 for(const [q,l,ctx,id] of cases)assert.equal(route(q,l,ctx).id,id,q);
 assert.equal(route('停止','zh').action,'stop');
