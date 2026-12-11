@@ -12,6 +12,16 @@
     if(/工艺|制造方法|有哪些.*工艺|fabricationmethod|process/.test(q))return 'cmf_fabrication_methods';
     return 'cmf_wall_intro';
   }
+  const cmfFollowups = [
+    ['cmf_print_layer_lines', /(?:打印|fdm|sla).*(?:层纹|台阶|一圈圈条纹)|层纹.*打印|(?:3dprint|fdm|sla).*(?:layerlines|ridges|stair.?step)|layerlines.*(?:3dprint|fdm|sla)/],
+    ['cmf_screen_vs_sample', /(?:屏幕|显示器).*(?:实物|色样|潘通)|(?:screen|display).*(?:swatch|physicalsample|pantone)|pantone.*screen/],
+    ['cmf_lighting_metamerism', /同色异谱|换(?:一盏|个)?灯.*(?:颜色|变色|色差)|metamerism|colou?r.*different(?:light|illuminant)/],
+    ['cmf_delta_e', /色差(?:值|怎么测|怎么计算)|deltae|ciede2000/],
+    ['cmf_abs_vs_tpu', /abs.*tpu|tpu.*abs/],
+    ['cmf_glass_vs_carbon_nylon', /玻纤.*碳纤|碳纤.*玻纤|玻璃纤维.*碳纤维|碳纤维.*玻璃纤维|glassfib(?:er|re).*carbonfib(?:er|re)|carbonfib(?:er|re).*glassfib(?:er|re)/],
+    ['cmf_anodizing_vs_plating', /阳极氧化.*电镀|电镀.*阳极氧化|anodi[sz].*(?:electro)?plat|(?:electro)?plat.*anodi[sz]/],
+    ['cmf_matte_vs_gloss', /[哑亚]光.*亮(?:光|面)|亮(?:光|面).*[哑亚]光|matte.*glos|glos.*matte/],
+  ];
   function routeImpl(text, language, context={}) {
     const q=normalize(text), last=context.lastId;
     if(!q)return {action:'empty'};
@@ -21,15 +31,17 @@
     if(/结束对话|结束参观|再见|拜拜|goodbye|bye|endconversation|endtour/.test(q))return {action:'answer',id:'farewell',end:true};
     if(/带.*参观|开始导览|开始参观|starttour|showmearound|takemeonatour/.test(q))return {action:'answer',id:'tour_start',tour:true};
     if(/安全|注意|须知|规则|safety|rules|careful/.test(q))return {action:'answer',id:'visit_rules'};
+    const entries=context.entries||[];
+    const exact=entries.find(entry=>(entry.questions?.[language]||[]).some(p=>normalize(p)===q));
+    if(exact)return {action:'answer',id:exact.id};
+    const followup=cmfFollowups.find(([id,pattern])=>pattern.test(q)&&entries.some(entry=>entry.id===id));
+    if(followup)return {action:'answer',id:followup[0]};
     if(/cmf墙|这面墙|材料墙|这面材料墙|展板|样品盒|墙上的材料|cmf.*(是什么|什么|意思|展示|重要|定义|分类)|什么是cmf|为什么cmf|cmf.*standfor|what.*cmf|cmfwall|thewall|displayboard|materialwall|增材|减材|成形工艺|材料怎么分类|工艺对应.*材料|additive|subtractive/.test(q))return {action:'answer',id:cmfRoute(q,last)};
     if(/fablab|fab实验室|unncfab|什么实验室|whatisfab|whatisunncfab|whatkindoflab/.test(q))return {action:'answer',id:'fab_overview'};
     if(/3d打印|激光切割|数字制造|cnc|数控机床|电路板|嵌入式|有哪些.*技术|有什么设备|哪些设备|什么设备|能做.*制作|fabrication|3dprint|lasercut|what.*equipment|what.*technolog/.test(q))return {action:'answer',id:'fabrication_tech'};
     if(/仪器|设备|器材|equipment|instrument|machine/.test(q))return {action:'answer',id:'equipment'};
     if(/研究|科研|research/.test(q))return {action:'answer',id:'research'};
     if(/^(它在哪里|他在哪里|她在哪里|那在哪|在哪里|在哪|whereisit|whereisthat)$/.test(q))return {action:'answer',id:['overview','location'].includes(last)?'location':'unknown'};
-    const entries=context.entries||[];
-    const exact=entries.find(entry=>(entry.questions?.[language]||[]).some(p=>normalize(p)===q));
-    if(exact)return {action:'answer',id:exact.id};
     if(/学费|招生|录取|奖学金|排名|开放|开门|预约|tuition|admission|scholarship|ranking|opening|booking/.test(q))return {action:'answer',id:'unknown'};
     if(/地址|校园.*哪|学校.*哪|宁诺.*哪|诺丁汉.*哪|university.*where|where.*university|where.*campus|campus.*located|address/.test(q))return {action:'answer',id:'location'};
     if(/你.*(能|会|做|是谁)|功能|你叫什么|whoareyou|whatcanyoudo|yourname|capabilities/.test(q))return {action:'answer',id:'abilities'};

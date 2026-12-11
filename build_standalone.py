@@ -22,7 +22,10 @@ for name in ['samples.js', 'dialogue-data.js', 'dialogue-engine.js', 'browser-as
         raise ValueError('Expected exactly one script reference: ' + name)
 image = base64.b64encode((root / 'assets/concept.png').read_bytes()).decode('ascii')
 html = html.replace('src="assets/concept.png"', 'src="data:image/png;base64,' + image + '"')
-html = html.replace('<link rel="stylesheet" href="interaction.css">', '<style>\n' + (root / 'interaction.css').read_text(encoding='utf-8') + '\n</style>')
+style = (root / 'interaction.css').read_text(encoding='utf-8')
+html, count = re.subn(r'<link rel="stylesheet" href="interaction\.css(?:\?[^"<>]*)?">', lambda _: '<style>\n' + style + '\n</style>', html)
+if count != 1:
+    raise ValueError('Expected exactly one stylesheet reference: interaction.css')
 target = root / 'DUCKO语音交互.html'
 target.write_text(html, encoding='utf-8')
 # Update the previously delivered link as well.

@@ -50,4 +50,33 @@ assert.equal(route('慢一点','zh',{lastId:'overview'}).rate,.85);
 assert.equal(route('结束对话','zh').end,true);
 assert.equal(route('','zh').action,'empty');
 assert.equal(route('谢谢','zh',{entries:[{id:'farewell',questions:{zh:['谢谢']}}]}).end,true);
-console.log((cases.length+5)+' dialogue routing checks passed');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const scope = {window: {}};
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'dialogue-data.js'), 'utf8'), scope);
+const entries = scope.window.DUCKO_DIALOGUE.entries;
+const expandedCases = [
+  ['3D 打印件为什么有一圈圈条纹', 'zh', 'cmf_print_layer_lines'],
+  ['Why do 3D prints have layer lines?', 'en', 'cmf_print_layer_lines'],
+  ['激光切割能用什么材料', 'zh', 'fabrication_tech'],
+  ['同色异谱是什么', 'zh', 'cmf_lighting_metamerism'],
+  ['How do anodising and electroplating compare?', 'en', 'cmf_anodizing_vs_plating'],
+  ['Start the CMF wall introduction', 'en', 'cmf_wall_narration'],
+  ['教我拉小提琴', 'zh', 'unknown'],
+];
+let verified = cases.length + 5;
+for (const [question, language, id] of expandedCases) {
+  assert.equal(route(question, language, {entries}).id, id, question);
+  assert.ok(entries.some(entry => entry.id === id), id);
+  verified++;
+}
+for (const entry of entries.filter(entry => entry.id.startsWith('cmf_'))) {
+  for (const language of ['zh', 'en']) {
+    for (const question of entry.questions[language]) {
+      assert.equal(route(question, language, {entries}).id, entry.id, question);
+      verified++;
+    }
+  }
+}
+console.log(verified + ' dialogue routing checks passed');
