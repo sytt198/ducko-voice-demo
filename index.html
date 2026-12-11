@@ -17,8 +17,17 @@
 <main><section class="character" aria-label="诺丁鸭形象"><div class="portrait"><img src="assets/concept.png" alt="戴着钟楼头冠的诺丁鸭" draggable="false"></div><h2 class="greeting" data-i18n="hello">你好，我是诺丁鸭</h2><div class="wave" id="wave" aria-hidden="true"></div><p class="character-state" id="characterState">有问题，随时问我</p><p class="small" id="asrBadge">文字问答可用</p></section>
 <section class="view-panel chat-panel" id="chatPanel" data-panel="chat" aria-label="语音问答">
 <div class="panel-heading"><h1 id="chatTitle">有什么想问我的？</h1><span class="state-pill" id="chatState" data-state="idle" role="status">等待提问</span></div>
+<div class="zone-explorer">
+<div class="zone-nav" id="zoneNav" role="tablist" aria-label="探索区域"></div>
+<button class="guide-start" id="guideStart" type="button">🎯 按区域引导</button>
+</div>
+<div class="guide-card" id="guideCard">
+<div class="guide-card-top"><span class="guide-badge" id="guideBadge">区域 1 / 5</span><h2 class="guide-title" id="guideTitle">认识校园</h2><p class="guide-desc" id="guideDesc">从这里开始，认识宁波诺丁汉大学。</p></div>
+<div class="guide-questions" id="guideQuestions"></div>
+<div class="guide-foot hidden" id="guideFoot"><button class="guide-next" id="guideNext" type="button">下一区域 →</button></div>
+</div>
 <div class="transcript" id="transcript" role="log" aria-live="polite" aria-label="对话记录"></div>
-<div class="suggestions"><button id="quickOverview" data-quick="overview">介绍宁诺</button><button id="quickRules" data-quick="visit_rules">参观须知</button><button id="quickTour" data-quick="tour_start">开始导览</button></div>
+<div class="suggestions hidden"><button id="quickOverview" data-quick="overview">介绍宁诺</button><button id="quickRules" data-quick="visit_rules">参观须知</button><button id="quickTour" data-quick="tour_start">开始导览</button></div>
 <form class="composer" id="questionForm"><input id="questionInput" maxlength="200" autocomplete="off" aria-label="提问或修改识别结果" placeholder="也可以打字；识别错了在这里修改"><button id="sendQuestion" type="submit">发送</button></form>
 <div class="talk-actions"><button class="primary" id="micBtn"><span class="meter" id="inputMeter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="micText">点击说话</span></button><button class="secondary" id="talkStop">停止</button></div>
 <div class="chat-options"><label><input type="checkbox" id="continuous"><span id="continuousText">连续对话</span><span id="autoTime"></span></label><button id="chatHelp" type="button">语音使用说明</button><button id="clearChat" type="button">新对话</button></div></section>
