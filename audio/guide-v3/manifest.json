@@ -1,0 +1,547 @@
+{
+  "model": "qwen-audio-3.1-tts-flash",
+  "tone": "neutral",
+  "kind": "Authorised AI voice",
+  "files": [
+    {
+      "id": "fab_overview",
+      "language": "zh",
+      "file": "audio/guide-v3/fab_overview-zh-warm.mp3",
+      "duration": 15.12,
+      "bytes": 182349,
+      "sha256": "beedd79a7bcbd7e2d91fcaecfd1a95271e1ba8fa2d70dc80943bd85fdb4f8d5b",
+      "text_sha256": "f2d6a81cb14ae196b8223f277c132f65c3b176e1da90b6993ba59c8a11869452"
+    },
+    {
+      "id": "fab_overview",
+      "language": "en",
+      "file": "audio/guide-v3/fab_overview-en-warm.mp3",
+      "duration": 18.88,
+      "bytes": 227565,
+      "sha256": "07a2785aa2cf5df54e72677998c2e84a88c16123218fe4aadb84e5bc833e5fd3",
+      "text_sha256": "518a14692348cff037fab3729885d676511dec4a3b6d0a39a49ebd82a26158fb"
+    },
+    {
+      "id": "fabrication_tech",
+      "language": "zh",
+      "file": "audio/guide-v3/fabrication_tech-zh-warm.mp3",
+      "duration": 16.56,
+      "bytes": 199629,
+      "sha256": "718669f37923b9ffb17d3757504784a0e1972eb540ce773f9d6474d63aea79ab",
+      "text_sha256": "1584466ca7f0b66ecd7e5f8a7e70c8adf4bbe41304c6b2fd5e94a4a32e160977"
+    },
+    {
+      "id": "fabrication_tech",
+      "language": "en",
+      "file": "audio/guide-v3/fabrication_tech-en-warm.mp3",
+      "duration": 17.12,
+      "bytes": 206541,
+      "sha256": "e237d3c00ff4271485965a6def27f8ffa8c7112d4899a35963597fd3b7d2f972",
+      "text_sha256": "c04ca2ad3b7d263e233ac76a599f9b865b88341d7d843abb73720d546252a4ec"
+    },
+    {
+      "id": "research",
+      "language": "zh",
+      "file": "audio/guide-v3/research-zh-warm.mp3",
+      "duration": 23.52,
+      "bytes": 283149,
+      "sha256": "db6fe10f29dfb64d65c5b8b08874dabfb0fbd385492981b2d7dcf022bd9d3471",
+      "text_sha256": "1b53319925bb0637a74bb65b8a18c5f2d389a6c410ebb8cb5e48790c69f2f9e5"
+    },
+    {
+      "id": "research",
+      "language": "en",
+      "file": "audio/guide-v3/research-en-warm.mp3",
+      "duration": 24.16,
+      "bytes": 290925,
+      "sha256": "3ed1a45c43645a513d17bd83c15d87b81d9a8091d928e35644433dc759157f04",
+      "text_sha256": "b5fa2db39cef2981ed4bc92000a04b79ca095b1f2a6f2fe374c1a0b5d43dd750"
+    },
+    {
+      "id": "unknown",
+      "language": "zh",
+      "file": "audio/guide-v3/unknown-zh-warm.mp3",
+      "duration": 11.28,
+      "bytes": 136269,
+      "sha256": "76208bedcc3d2a60c812a993815f879f03c73fcc1764bc91153bdcb610674f02",
+      "text_sha256": "0276e6bf9abc8bf1e8dcb23bfd8cec07553d42d3d2e8f956e42eff293684065c"
+    },
+    {
+      "id": "unknown",
+      "language": "en",
+      "file": "audio/guide-v3/unknown-en-warm.mp3",
+      "duration": 11.52,
+      "bytes": 139149,
+      "sha256": "183a40dc32880d5a8911b61d4cdd0d143488160b9161f301e80887b84287725c",
+      "text_sha256": "d82aba76a6b29eb848f35703bbdbaa08bc3b67c541d1ca6aef4cf95a74d7ff60"
+    },
+    {
+      "id": "cmf_wall_narration",
+      "language": "zh",
+      "file": "audio/guide-v3/cmf_wall_narration-zh-warm.mp3",
+      "duration": 43.6,
+      "bytes": 524205,
+      "sha256": "f599f5bcdcb29da024b50fdb6f16f679ae353dbb7a88c6b2594d9db1c6dbf746",
+      "text_sha256": "baea39f04779d23bb8828f3e2adb8809d113887399cc18120b9aa1fd7de92915"
+    },
+    {
+      "id": "cmf_wall_narration",
+      "language": "en",
+      "file": "audio/guide-v3/cmf_wall_narration-en-warm.mp3",
+      "duration": 46.8,
+      "bytes": 562509,
+      "sha256": "16c3b89137ab66a7eb2f8e873c37e6630253f1bc13936b12ede2a93cce541d51",
+      "text_sha256": "ca1ee78b068e2fef2aa0427c6490bf967762a0f57556da1bcda7c160d49dfc99"
+    },
+    {
+      "id": "abilities",
+      "language": "zh",
+      "file": "audio/guide-v3/abilities-zh-warm.mp3",
+      "duration": 12.08,
+      "bytes": 146061,
+      "sha256": "133b5148c63be744c9b03f18844399f49196e214e6e6422d29efe9eb6e0ccfb1",
+      "text_sha256": "e45b8fdf360d81cfcec6dbbf846f4968301fe5e8830af503135a8f7c504355b6"
+    },
+    {
+      "id": "abilities",
+      "language": "en",
+      "file": "audio/guide-v3/abilities-en-warm.mp3",
+      "duration": 14.56,
+      "bytes": 175725,
+      "sha256": "dfa280adcd11b262cda2ee57c7cea7deff0a03018801fa14a5caa6515c61b5d1",
+      "text_sha256": "78f6cef327fd5be27e567d7d473340e54721b9ef2377d04ba772275f83a1fe0b"
+    },
+    {
+      "id": "visit_rules",
+      "language": "zh",
+      "file": "audio/guide-v3/visit_rules-zh-warm.mp3",
+      "duration": 14.56,
+      "bytes": 175725,
+      "sha256": "6d8f45b8c415af71fe56fba23f3e1b54b36513ac8fc8774d91907d78895e5994",
+      "text_sha256": "c4bf2767a1ec8f2061eb095d9a01a58c2ca2a93ca5193858f60271f891d66cb1"
+    },
+    {
+      "id": "visit_rules",
+      "language": "en",
+      "file": "audio/guide-v3/visit_rules-en-warm.mp3",
+      "duration": 14.72,
+      "bytes": 177741,
+      "sha256": "2854411adc0ea0b3ffb9c449d1778e893d32de1a0f441301959ad27c7117ae00",
+      "text_sha256": "ee4aa172ede9a8fc00a81d04cca02f1cd6ff4299684804e0b787b8307d17ce74"
+    },
+    {
+      "id": "tour_start",
+      "language": "zh",
+      "file": "audio/guide-v3/tour_start-zh-warm.mp3",
+      "duration": 10.16,
+      "bytes": 123021,
+      "sha256": "890f3db1e6f5d26c1c086ceb20e35624b76f4b21dd60206d7922bada60b7774a",
+      "text_sha256": "9b5fcedb4a22a4bdc373aef8d10d92026e169c87486caedea40d09fa4c5cbaa7"
+    },
+    {
+      "id": "tour_start",
+      "language": "en",
+      "file": "audio/guide-v3/tour_start-en-warm.mp3",
+      "duration": 11.76,
+      "bytes": 142029,
+      "sha256": "fbb0c2819b32fea6d008a380fbcc1cf6b977d88c8b5136857280b3a10dc6af34",
+      "text_sha256": "50849186ba371684ab7f331ebbf49de19aaa8e684820bf4220bdef762f56ac7f"
+    },
+    {
+      "id": "cmf_wall_intro",
+      "language": "zh",
+      "file": "audio/guide-v3/cmf_wall_intro-zh-warm.mp3",
+      "duration": 19.44,
+      "bytes": 234189,
+      "sha256": "5ce0f61ab0b07ac6bc4ea6b9e228685cc9801b6b42f03a5a64c4602730d488f2",
+      "text_sha256": "1d4a7e79a032ba11737cafda2984004cdc98363f9a8edf7caaf159b9b9d4d77b"
+    },
+    {
+      "id": "cmf_wall_intro",
+      "language": "en",
+      "file": "audio/guide-v3/cmf_wall_intro-en-warm.mp3",
+      "duration": 20.64,
+      "bytes": 248589,
+      "sha256": "0b8510791914a913d848ecd6837ab3e723eb6689165b1868fd5d2f4f49c62b28",
+      "text_sha256": "d4dfa3550adb67c053a046ef7ad72a7dcda95021d3608ac19f30e8954e404cc2"
+    },
+    {
+      "id": "cmf_definition",
+      "language": "zh",
+      "file": "audio/guide-v3/cmf_definition-zh-warm.mp3",
+      "duration": 23.12,
+      "bytes": 278541,
+      "sha256": "ca387bc8581575739fc9218bcc1415dc5e65322d6cef01fe3b457c3e890dacbf",
+      "text_sha256": "c862212d9e7810581e240a27a69dbbd48e3dce711779e172514e57ed8fb86526"
+    },
+    {
+      "id": "cmf_definition",
+      "language": "en",
+      "file": "audio/guide-v3/cmf_definition-en-warm.mp3",
+      "duration": 19.84,
+      "bytes": 239085,
+      "sha256": "00fa905eba31e3f71077596bccbdc949db13664ddb0a5e87beb0e788f69e1c06",
+      "text_sha256": "f37bf27f763e2db8e3069baa7d99f8d84e5a709c5a2055cd0e57a953d595c263"
+    },
+    {
+      "id": "cmf_why_matters",
+      "language": "zh",
+      "file": "audio/guide-v3/cmf_why_matters-zh-warm.mp3",
+      "duration": 14.8,
+      "bytes": 178605,
+      "sha256": "5abd63ab5d09ee4dbb4a4ae799c240e79cc0186af0a68b164db491dac0cdb60e",
+      "text_sha256": "71e96f8b2ead7be6ab33fd9e15bce9b6140596ce4f6ab659fe7dd26ac9f9a78a"
+    },
+    {
+      "id": "cmf_why_matters",
+      "language": "en",
+      "file": "audio/guide-v3/cmf_why_matters-en-warm.mp3",
+      "duration": 17.6,
+      "bytes": 212301,
+      "sha256": "622b33622113ce35232dd9d1fa7de7e189414056da0e2ca3ffc624e8d581f693",
+      "text_sha256": "804417afa7e4f652713b582dc24c9ab60dc68e5fdb99a8b2d8ca4c6037f2a0f8"
+    },
+    {
+      "id": "cmf_fabrication_methods",
+      "language": "zh",
+      "file": "audio/guide-v3/cmf_fabrication_methods-zh-warm.mp3",
+      "duration": 28.16,
+      "bytes": 339021,
+      "sha256": "6a32fa66c63d80fe6eecd873d6359bcd1a5b7bd1963e77433736f264f67ff766",
+      "text_sha256": "f108db20affbc5cb9eb68edeb56d120147ead1071f1b99496ad3825c15002511"
+    },
+    {
+      "id": "cmf_fabrication_methods",
+      "language": "en",
+      "file": "audio/guide-v3/cmf_fabrication_methods-en-warm.mp3",
+      "duration": 30.24,
+      "bytes": 363789,
+      "sha256": "7d15a797c87464a0a55e3e54f355b4bb665d2e886ff0777346e496c19a08b3cc",
+      "text_sha256": "36936b83bb70627b99e25b5ec33f8cb64664dc8ad0b682deab83e489e027a1cb"
+    },
+    {
+      "id": "cmf_additive_materials",
+      "language": "zh",
+      "file": "audio/guide-v3/cmf_additive_materials-zh-warm.mp3",
+      "duration": 31.2,
+      "bytes": 375309,
+      "sha256": "6fa20396620de86d6d62719ad424bd9903b2228559441f806cf23acb7e5210c5",
+      "text_sha256": "b8829b6f9927fa69d59d6920e28dddab3aef4bc1246453d88cb03ad87cc0e1c4"
+    },
+    {
+      "id": "cmf_additive_materials",
+      "language": "en",
+      "file": "audio/guide-v3/cmf_additive_materials-en-warm.mp3",
+      "duration": 28.64,
+      "bytes": 344781,
+      "sha256": "5aedb110261688d7c7dd82cad5e9841c817818253efdbc727f4451dfd77e3322",
+      "text_sha256": "82232c05570d7761b57808679bb65ab05064586927c37792f2dbb26d7bd62a83"
+    },
+    {
+      "id": "cmf_subtractive_materials",
+      "language": "zh",
+      "file": "audio/guide-v3/cmf_subtractive_materials-zh-warm.mp3",
+      "duration": 29.68,
+      "bytes": 357165,
+      "sha256": "73d12796623e42257b2c90e4dd14b2ce754e185e5832797dc08fb69dc657d7ed",
+      "text_sha256": "f8e1e302c6f81d18fb3e3f360a305c25a47e22567fed9b93af2d801bab0d110b"
+    },
+    {
+      "id": "cmf_subtractive_materials",
+      "language": "en",
+      "file": "audio/guide-v3/cmf_subtractive_materials-en-warm.mp3",
+      "duration": 25.28,
+      "bytes": 304461,
+      "sha256": "78f9ea45f60e293fcab87c1a547c1fe42e853505fffc4ad2138d089db1a47dba",
+      "text_sha256": "3d40742a76c2846a8c201fe21abc86ac92b6c7f08d38dd93b1c141696bc5533f"
+    },
+    {
+      "id": "cmf_material_categories",
+      "language": "zh",
+      "file": "audio/guide-v3/cmf_material_categories-zh-warm.mp3",
+      "duration": 32.8,
+      "bytes": 394605,
+      "sha256": "946a81f0aa0777bafaa3ebf2b83752e91a99291b9b14df560e3e2981ed5c0524",
+      "text_sha256": "f5ed0fc39fa9c13862ac997b1f3794b0744cfd8931929280bf5b64b9473013f5"
+    },
+    {
+      "id": "cmf_material_categories",
+      "language": "en",
+      "file": "audio/guide-v3/cmf_material_categories-en-warm.mp3",
+      "duration": 42.56,
+      "bytes": 511821,
+      "sha256": "1b121cd0c766e3824a02f993e1845d5790b6718ae01893ad3548c998947cbb80",
+      "text_sha256": "c549b0ee3d052c74fe2dbfcf584a6f5fc853a010ca8cb51201fdebbfad70b4a4"
+    },
+    {
+      "id": "cmf_wall_structure",
+      "language": "zh",
+      "file": "audio/guide-v3/cmf_wall_structure-zh-warm.mp3",
+      "duration": 22.08,
+      "bytes": 265869,
+      "sha256": "a471ae8fbd312080ec34be06ee4d53c258147cc5738fbff47e71f15e4d9c7e60",
+      "text_sha256": "2609d2de9eb1c22801c0d9434dbde5d7b8d2de8dfc1f7b0309fb27e4a2255abb"
+    },
+    {
+      "id": "cmf_wall_structure",
+      "language": "en",
+      "file": "audio/guide-v3/cmf_wall_structure-en-warm.mp3",
+      "duration": 21.84,
+      "bytes": 262989,
+      "sha256": "d9a3f91f2e2f71b540886731ae3e41f3a1ff39c32ce72fccec3758f9e6693acd",
+      "text_sha256": "4dfa4ad6fb0d00ca820282815ccf7e929f5232444b497a3378190188677089f4"
+    },
+    {
+      "id": "cmf_lighting_metamerism",
+      "language": "zh",
+      "file": "audio/guide-v3/cmf_lighting_metamerism-zh-warm.mp3",
+      "duration": 18.56,
+      "bytes": 223821,
+      "sha256": "af40a6d8bcd39c159f1ad6a1b479bfe7ddc26bad277f3c6a4651b2b684f1c459",
+      "text_sha256": "5f4b8d2b4416edb97a908e9f67946b1bcdaf8c0afd4a32df11a1c173516444c2"
+    },
+    {
+      "id": "cmf_lighting_metamerism",
+      "language": "en",
+      "file": "audio/guide-v3/cmf_lighting_metamerism-en-warm.mp3",
+      "duration": 19.52,
+      "bytes": 235341,
+      "sha256": "c2e4cbec9628c4d9ea642a32e8452adc47efede08dcfd23c18c9fe24c3633765",
+      "text_sha256": "f8a7e383d930985043012354cf3ba9522b66b5e2b5650aea7e219af0cc037551"
+    },
+    {
+      "id": "cmf_delta_e",
+      "language": "zh",
+      "file": "audio/guide-v3/cmf_delta_e-zh-warm.mp3",
+      "duration": 17.52,
+      "bytes": 211149,
+      "sha256": "c8dcd74958269510d949d366e02ef69550709ded7462558c2f41455a1c989b18",
+      "text_sha256": "5922399385ae22ec37624a00bd1ff2041f078f1a544d96f495f056725caf3a1b"
+    },
+    {
+      "id": "cmf_delta_e",
+      "language": "en",
+      "file": "audio/guide-v3/cmf_delta_e-en-warm.mp3",
+      "duration": 17.28,
+      "bytes": 208269,
+      "sha256": "81a584ee662051d7dd2ec85d8c5d1279dbaf7f6fec441349fa602a06583cc5a2",
+      "text_sha256": "f931c8ed389d392df7cf22cc0a61efff3c0b6d85dbbb3eee22250415f75dfe40"
+    },
+    {
+      "id": "cmf_abs_vs_tpu",
+      "language": "zh",
+      "file": "audio/guide-v3/cmf_abs_vs_tpu-zh-warm.mp3",
+      "duration": 18.24,
+      "bytes": 219789,
+      "sha256": "aa88b4cce51a86b70774d8e1b44d440df3a0b0fd26372b4199dbd62b2b10c57f",
+      "text_sha256": "5270c543f51a655b2b3cfb0da16b0bd19b60dfd2d4b0184872405026a3ae6212"
+    },
+    {
+      "id": "cmf_abs_vs_tpu",
+      "language": "en",
+      "file": "audio/guide-v3/cmf_abs_vs_tpu-en-warm.mp3",
+      "duration": 21.68,
+      "bytes": 261261,
+      "sha256": "3738837ee4475a9cd759f9f256ad651d2e0695709e8c5f3ca1c987162d2dfa9f",
+      "text_sha256": "18948117d3b3d513667b3bb98c7fe37687d78b4c4cdf02b3f94410525aab1aba"
+    },
+    {
+      "id": "cmf_glass_vs_carbon_nylon",
+      "language": "zh",
+      "file": "audio/guide-v3/cmf_glass_vs_carbon_nylon-zh-warm.mp3",
+      "duration": 20.64,
+      "bytes": 248589,
+      "sha256": "09e5ddd22e8504a3e944202f299374ca621560843dff3ad82feddab2c45eda1f",
+      "text_sha256": "2fc64585298dccaa7ba6974e31f5a9148ab60439b2d7a5432e344a22c28c23d4"
+    },
+    {
+      "id": "cmf_glass_vs_carbon_nylon",
+      "language": "en",
+      "file": "audio/guide-v3/cmf_glass_vs_carbon_nylon-en-warm.mp3",
+      "duration": 22.56,
+      "bytes": 271629,
+      "sha256": "ba4a4c903d775fa808ad337f045d403c74140ac9a9b4cb316efb61be849c88ed",
+      "text_sha256": "ffac3ebe29d9d77fce31ea16c9d99f908f0546ce4158514fe33ec4493a6423af"
+    },
+    {
+      "id": "cmf_anodizing_vs_plating",
+      "language": "zh",
+      "file": "audio/guide-v3/cmf_anodizing_vs_plating-zh-warm.mp3",
+      "duration": 19.12,
+      "bytes": 230445,
+      "sha256": "5b7becb07a5e4983b3b21450d4671be8d54f3a24e75a7c984144a6c8e1c50e3b",
+      "text_sha256": "8cc9be781399d308c9849a6431903d4bc3c7447146fcc25764a5e95a0f644ceb"
+    },
+    {
+      "id": "cmf_anodizing_vs_plating",
+      "language": "en",
+      "file": "audio/guide-v3/cmf_anodizing_vs_plating-en-warm.mp3",
+      "duration": 19.52,
+      "bytes": 235341,
+      "sha256": "f02ff6023f7f27b27e93fd4d6b0234b5ba631c97377f8846b4fb87cfc6af108f",
+      "text_sha256": "3dbe16aa1674d48b9b9bad858571f85cbd8a768a4e438b885d7e79a8abf72f92"
+    },
+    {
+      "id": "cmf_matte_vs_gloss",
+      "language": "zh",
+      "file": "audio/guide-v3/cmf_matte_vs_gloss-zh-warm.mp3",
+      "duration": 18.16,
+      "bytes": 218925,
+      "sha256": "059df2f22bf74db0edb68de81ad4510e537b823772a4a894e7fa478c30f662a3",
+      "text_sha256": "23fa93093d51dd291eded766290c7f3c99cfc0dcf1f78a01c58f753420bff8dc"
+    },
+    {
+      "id": "cmf_matte_vs_gloss",
+      "language": "en",
+      "file": "audio/guide-v3/cmf_matte_vs_gloss-en-warm.mp3",
+      "duration": 20.96,
+      "bytes": 252621,
+      "sha256": "dce8fb5f6db4d1304cbe7ad7748c7e6bc2d89d873ab13e4390313a4b13f7bd53",
+      "text_sha256": "e6ae7b98794469c4af27f1110cd071c9343eb6ea791cc8f61f65ab444c7f221e"
+    },
+    {
+      "id": "cmf_print_layer_lines",
+      "language": "zh",
+      "file": "audio/guide-v3/cmf_print_layer_lines-zh-warm.mp3",
+      "duration": 22.64,
+      "bytes": 272781,
+      "sha256": "384a4c96818097326a48f6dcb5262cc5e49976b0bc5adcdbe501e06546e58c00",
+      "text_sha256": "00ea539ed91680d39341208ebac2c9895f8bc95edf64e6af02688ef20ee020cd"
+    },
+    {
+      "id": "cmf_print_layer_lines",
+      "language": "en",
+      "file": "audio/guide-v3/cmf_print_layer_lines-en-warm.mp3",
+      "duration": 24.56,
+      "bytes": 295821,
+      "sha256": "81d335a14535ebe2f2b597fb4c1e7c708a5ba39e927ac75f31c98235ad5cd80d",
+      "text_sha256": "36f8e83de178e64fada5c81b34a1e57985e56f02dfd77801e3de494e0b0acb5d"
+    },
+    {
+      "id": "cmf_physical_sample_comparison",
+      "language": "zh",
+      "file": "audio/guide-v3/cmf_physical_sample_comparison-zh-warm.mp3",
+      "duration": 17.76,
+      "bytes": 214029,
+      "sha256": "f7ad8dca0bbea3fe26db7a261730cda517328113a7183c8cb228c556b66f73ec",
+      "text_sha256": "b7c84fba972349b5a62f274a9cbb0fb23a90fb1b9e538aa0f4608a5f4cba47f9"
+    },
+    {
+      "id": "cmf_physical_sample_comparison",
+      "language": "en",
+      "file": "audio/guide-v3/cmf_physical_sample_comparison-en-warm.mp3",
+      "duration": 19.2,
+      "bytes": 231309,
+      "sha256": "9176d701d4b318be2af4787394bfb9bb90b887e590f9e25fb3427c88163ff480",
+      "text_sha256": "de4d26897c4aa809a93c6e2b6912a969c49fb4bfd409922200dcc16e2b6093c3"
+    },
+    {
+      "id": "cmf_screen_vs_sample",
+      "language": "zh",
+      "file": "audio/guide-v3/cmf_screen_vs_sample-zh-warm.mp3",
+      "duration": 19.04,
+      "bytes": 229581,
+      "sha256": "04b306099d4db4c1c9528fd5d527e29084b71848c3e9577adb9d0757d97883dc",
+      "text_sha256": "1dfa8d17a786f6d7cfd0629c9917cb0eaeaf7320324e0c3317d9e1bb42aa399b"
+    },
+    {
+      "id": "cmf_screen_vs_sample",
+      "language": "en",
+      "file": "audio/guide-v3/cmf_screen_vs_sample-en-warm.mp3",
+      "duration": 20.0,
+      "bytes": 241101,
+      "sha256": "37e66ce278fce286f196f23515a9de669002effe5a418b1f5c8db8bf20cb7c3a",
+      "text_sha256": "6f535625b2e6ca45ef667ca4958dd7fe471ee89dff209046b3ea944e58da0b9f"
+    },
+    {
+      "id": "cmf_feeding_product_example",
+      "language": "zh",
+      "file": "audio/guide-v3/cmf_feeding_product_example-zh-warm.mp3",
+      "duration": 18.0,
+      "bytes": 216909,
+      "sha256": "6bf3a9c6836e9d8dda4594af8f9e62ce2e6ddbea7b254fcdb779e283408a16c3",
+      "text_sha256": "d8c21f9c2b9d1dfa72a570ff58ef4ebbbe541e14d1b7bdd1631f0078daeab657"
+    },
+    {
+      "id": "cmf_feeding_product_example",
+      "language": "en",
+      "file": "audio/guide-v3/cmf_feeding_product_example-en-warm.mp3",
+      "duration": 17.28,
+      "bytes": 208269,
+      "sha256": "f0e3200d4f09dfe0c93f3e1e3f98a8937a88c5f2f5bdd61cbf6021e3b127092d",
+      "text_sha256": "73052173e1c99c77774677ecf698dd16ed8ff0e39da82fa0fa7ace309430f149"
+    },
+    {
+      "id": "farewell",
+      "language": "zh",
+      "file": "audio/guide-v3/farewell-zh-warm.mp3",
+      "duration": 8.64,
+      "bytes": 104589,
+      "sha256": "cd6905bdc01ff0df6467bbcfc0b4d57204db25f66cc5e1d2ff3ddc7f2be507a6",
+      "text_sha256": "715b29f8e9ed658cc3e4ada8cbda064c528c815d514046519ee908a72e0c7dab"
+    },
+    {
+      "id": "farewell",
+      "language": "en",
+      "file": "audio/guide-v3/farewell-en-warm.mp3",
+      "duration": 8.96,
+      "bytes": 108621,
+      "sha256": "7837fff71da720323baa6c5515932c96f550fa8e6a5edbf69592bbf4b1a01117",
+      "text_sha256": "04c32a02dcae148eef30fc2163759411aca72d279b26cf6b15e2681bd3808fe1"
+    },
+    {
+      "id": "overview",
+      "language": "zh",
+      "file": "audio/guide-v3/overview-zh-warm.mp3",
+      "duration": 11.68,
+      "bytes": 141165,
+      "sha256": "23ed07c8b7265c160169bc69966d61c87de7a198f1c79fb8d4f027b414825f30",
+      "text_sha256": "47600617e673895a0755d21675191ab44d6942f0debf41c5e3336a13e0df374f"
+    },
+    {
+      "id": "overview",
+      "language": "en",
+      "file": "audio/guide-v3/overview-en-warm.mp3",
+      "duration": 15.84,
+      "bytes": 190989,
+      "sha256": "cdb8aaf657ce9e9ed3f0382f0e2cce42a7ef550191c418161b67e1e6dfebc318",
+      "text_sha256": "b14b8e02d8c6f8ca464b631bc34d4482757b083bb145ed64ea3d08ab4d23b64e"
+    },
+    {
+      "id": "location",
+      "language": "zh",
+      "file": "audio/guide-v3/location-zh-warm.mp3",
+      "duration": 11.12,
+      "bytes": 134541,
+      "sha256": "79322be7de6d2a945658b1c2d880767d7220bffa6f48477ae8729e161e3d2d8a",
+      "text_sha256": "e2e559a14883daef80206b24ae57ad35f7eb0e9bc6968bac126cd9f43a420277"
+    },
+    {
+      "id": "location",
+      "language": "en",
+      "file": "audio/guide-v3/location-en-warm.mp3",
+      "duration": 12.56,
+      "bytes": 151821,
+      "sha256": "0111c53f9a86e2712bfbe5f818dd83ae4cc3f96bbf028439e092ca056f3c8258",
+      "text_sha256": "58e421107b2b94eb388c312118fcc1a44a365eb93cab4ae24265620649d05399"
+    },
+    {
+      "id": "equipment",
+      "language": "zh",
+      "file": "audio/guide-v3/equipment-zh-warm.mp3",
+      "duration": 11.44,
+      "bytes": 138285,
+      "sha256": "9f2285d1f1826eea06d14ce9ce8ce781524b4d59134085c6fa9c161d1a931c4a",
+      "text_sha256": "fd01ae4999406761037e47c8d0e4e11dcef0e5bf5d74645994221080f4611248"
+    },
+    {
+      "id": "equipment",
+      "language": "en",
+      "file": "audio/guide-v3/equipment-en-warm.mp3",
+      "duration": 11.28,
+      "bytes": 136269,
+      "sha256": "d9cd2c6395a661ffa44a3e3c7775dde061df5921568018c7efa844e5a16e054c",
+      "text_sha256": "6525b1c4cbf746da546b9b2909da9da7e59e84b382d2164fc470c2bb986cf851"
+    }
+  ]
+}

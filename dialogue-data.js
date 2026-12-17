@@ -1,6 +1,6 @@
 window.DUCKO_DIALOGUE = {
-  "version": "0.2",
-  "checked_at": "2026-12-11",
+  "version": "0.3",
+  "checked_at": "2026-12-17",
   "answer_mode": "curated_faq",
   "entries": [
     {
@@ -35,15 +35,15 @@ window.DUCKO_DIALOGUE = {
       ],
       "audio": {
         "zh": {
-          "warm": "audio/dialogue/cmf_wall_narration-zh-warm.mp3",
-          "happy": "audio/dialogue/cmf_wall_narration-zh-happy.mp3",
-          "calm": "audio/dialogue/cmf_wall_narration-zh-calm.mp3"
+          "guide": "audio/guide-v3/cmf_wall_narration-zh-warm.mp3"
         },
         "en": {
-          "warm": "audio/dialogue/cmf_wall_narration-en-warm.mp3",
-          "happy": "audio/dialogue/cmf_wall_narration-en-happy.mp3",
-          "calm": "audio/dialogue/cmf_wall_narration-en-calm.mp3"
+          "guide": "audio/guide-v3/cmf_wall_narration-en-warm.mp3"
         }
+      },
+      "duration": {
+        "zh": 43.6,
+        "en": 46.8
       }
     },
     {
@@ -74,22 +74,22 @@ window.DUCKO_DIALOGUE = {
       "sources": [
         {
           "title": "DESIGN INFO6JUN25.pdf · 页 1（UNIVERSITY(1).zip）",
-          "url": "E:/语料库/UNNC实验室/UNIVERSITY(1).zip → UNIVERSITY/DESIGN INFO6JUN25.pdf",
+          "url": "",
           "kind": "official",
           "checked_at": "2026-11-20"
         }
       ],
       "audio": {
         "zh": {
-          "warm": "audio/dialogue/cmf_wall_intro-zh-warm.mp3",
-          "happy": "audio/dialogue/cmf_wall_intro-zh-happy.mp3",
-          "calm": "audio/dialogue/cmf_wall_intro-zh-calm.mp3"
+          "guide": "audio/guide-v3/cmf_wall_intro-zh-warm.mp3"
         },
         "en": {
-          "warm": "audio/dialogue/cmf_wall_intro-en-warm.mp3",
-          "happy": "audio/dialogue/cmf_wall_intro-en-happy.mp3",
-          "calm": "audio/dialogue/cmf_wall_intro-en-calm.mp3"
+          "guide": "audio/guide-v3/cmf_wall_intro-en-warm.mp3"
         }
+      },
+      "duration": {
+        "zh": 19.44,
+        "en": 20.64
       }
     },
     {
@@ -118,22 +118,22 @@ window.DUCKO_DIALOGUE = {
       "sources": [
         {
           "title": "DESIGN INFO6JUN25.pdf · 页 1（UNIVERSITY(1).zip）",
-          "url": "E:/语料库/UNNC实验室/UNIVERSITY(1).zip → UNIVERSITY/DESIGN INFO6JUN25.pdf",
+          "url": "",
           "kind": "official",
           "checked_at": "2026-11-20"
         }
       ],
       "audio": {
         "zh": {
-          "warm": "audio/dialogue/cmf_definition-zh-warm.mp3",
-          "happy": "audio/dialogue/cmf_definition-zh-happy.mp3",
-          "calm": "audio/dialogue/cmf_definition-zh-calm.mp3"
+          "guide": "audio/guide-v3/cmf_definition-zh-warm.mp3"
         },
         "en": {
-          "warm": "audio/dialogue/cmf_definition-en-warm.mp3",
-          "happy": "audio/dialogue/cmf_definition-en-happy.mp3",
-          "calm": "audio/dialogue/cmf_definition-en-calm.mp3"
+          "guide": "audio/guide-v3/cmf_definition-en-warm.mp3"
         }
+      },
+      "duration": {
+        "zh": 23.12,
+        "en": 19.84
       }
     },
     {
@@ -162,22 +162,22 @@ window.DUCKO_DIALOGUE = {
       "sources": [
         {
           "title": "DESIGN INFO6JUN25.pdf · 页 1（UNIVERSITY(1).zip）",
-          "url": "E:/语料库/UNNC实验室/UNIVERSITY(1).zip → UNIVERSITY/DESIGN INFO6JUN25.pdf",
+          "url": "",
           "kind": "official",
           "checked_at": "2026-11-20"
         }
       ],
       "audio": {
         "zh": {
-          "warm": "audio/dialogue/cmf_why_matters-zh-warm.mp3",
-          "happy": "audio/dialogue/cmf_why_matters-zh-happy.mp3",
-          "calm": "audio/dialogue/cmf_why_matters-zh-calm.mp3"
+          "guide": "audio/guide-v3/cmf_why_matters-zh-warm.mp3"
         },
         "en": {
-          "warm": "audio/dialogue/cmf_why_matters-en-warm.mp3",
-          "happy": "audio/dialogue/cmf_why_matters-en-happy.mp3",
-          "calm": "audio/dialogue/cmf_why_matters-en-calm.mp3"
+          "guide": "audio/guide-v3/cmf_why_matters-en-warm.mp3"
         }
+      },
+      "duration": {
+        "zh": 14.8,
+        "en": 17.6
       }
     },
     {
@@ -206,22 +206,22 @@ window.DUCKO_DIALOGUE = {
       "sources": [
         {
           "title": "DESIGN INFO6JUN25.pdf · 页 1（UNIVERSITY(1).zip）",
-          "url": "E:/语料库/UNNC实验室/UNIVERSITY(1).zip → UNIVERSITY/DESIGN INFO6JUN25.pdf",
+          "url": "",
           "kind": "official",
           "checked_at": "2026-11-20"
         }
       ],
       "audio": {
         "zh": {
-          "warm": "audio/dialogue/cmf_fabrication_methods-zh-warm.mp3",
-          "happy": "audio/dialogue/cmf_fabrication_methods-zh-happy.mp3",
-          "calm": "audio/dialogue/cmf_fabrication_methods-zh-calm.mp3"
+          "guide": "audio/guide-v3/cmf_fabrication_methods-zh-warm.mp3"
         },
         "en": {
-          "warm": "audio/dialogue/cmf_fabrication_methods-en-warm.mp3",
-          "happy": "audio/dialogue/cmf_fabrication_methods-en-happy.mp3",
-          "calm": "audio/dialogue/cmf_fabrication_methods-en-calm.mp3"
+          "guide": "audio/guide-v3/cmf_fabrication_methods-en-warm.mp3"
         }
+      },
+      "duration": {
+        "zh": 28.16,
+        "en": 30.24
       }
     },
     {
@@ -251,22 +251,22 @@ window.DUCKO_DIALOGUE = {
       "sources": [
         {
           "title": "DESIGN INFO6JUN25.pdf · 页 1（UNIVERSITY(1).zip）",
-          "url": "E:/语料库/UNNC实验室/UNIVERSITY(1).zip → UNIVERSITY/DESIGN INFO6JUN25.pdf",
+          "url": "",
           "kind": "official",
           "checked_at": "2026-11-20"
         }
       ],
       "audio": {
         "zh": {
-          "warm": "audio/dialogue/cmf_additive_materials-zh-warm.mp3",
-          "happy": "audio/dialogue/cmf_additive_materials-zh-happy.mp3",
-          "calm": "audio/dialogue/cmf_additive_materials-zh-calm.mp3"
+          "guide": "audio/guide-v3/cmf_additive_materials-zh-warm.mp3"
         },
         "en": {
-          "warm": "audio/dialogue/cmf_additive_materials-en-warm.mp3",
-          "happy": "audio/dialogue/cmf_additive_materials-en-happy.mp3",
-          "calm": "audio/dialogue/cmf_additive_materials-en-calm.mp3"
+          "guide": "audio/guide-v3/cmf_additive_materials-en-warm.mp3"
         }
+      },
+      "duration": {
+        "zh": 31.2,
+        "en": 28.64
       }
     },
     {
@@ -296,22 +296,22 @@ window.DUCKO_DIALOGUE = {
       "sources": [
         {
           "title": "DESIGN INFO6JUN25.pdf · 页 1（UNIVERSITY(1).zip）",
-          "url": "E:/语料库/UNNC实验室/UNIVERSITY(1).zip → UNIVERSITY/DESIGN INFO6JUN25.pdf",
+          "url": "",
           "kind": "official",
           "checked_at": "2026-11-20"
         }
       ],
       "audio": {
         "zh": {
-          "warm": "audio/dialogue/cmf_subtractive_materials-zh-warm.mp3",
-          "happy": "audio/dialogue/cmf_subtractive_materials-zh-happy.mp3",
-          "calm": "audio/dialogue/cmf_subtractive_materials-zh-calm.mp3"
+          "guide": "audio/guide-v3/cmf_subtractive_materials-zh-warm.mp3"
         },
         "en": {
-          "warm": "audio/dialogue/cmf_subtractive_materials-en-warm.mp3",
-          "happy": "audio/dialogue/cmf_subtractive_materials-en-happy.mp3",
-          "calm": "audio/dialogue/cmf_subtractive_materials-en-calm.mp3"
+          "guide": "audio/guide-v3/cmf_subtractive_materials-en-warm.mp3"
         }
+      },
+      "duration": {
+        "zh": 29.68,
+        "en": 25.28
       }
     },
     {
@@ -342,22 +342,22 @@ window.DUCKO_DIALOGUE = {
       "sources": [
         {
           "title": "DESIGN INFO6JUN25.pdf · 页 1（UNIVERSITY(1).zip）",
-          "url": "E:/语料库/UNNC实验室/UNIVERSITY(1).zip → UNIVERSITY/DESIGN INFO6JUN25.pdf",
+          "url": "",
           "kind": "official",
           "checked_at": "2026-11-20"
         }
       ],
       "audio": {
         "zh": {
-          "warm": "audio/dialogue/cmf_material_categories-zh-warm.mp3",
-          "happy": "audio/dialogue/cmf_material_categories-zh-happy.mp3",
-          "calm": "audio/dialogue/cmf_material_categories-zh-calm.mp3"
+          "guide": "audio/guide-v3/cmf_material_categories-zh-warm.mp3"
         },
         "en": {
-          "warm": "audio/dialogue/cmf_material_categories-en-warm.mp3",
-          "happy": "audio/dialogue/cmf_material_categories-en-happy.mp3",
-          "calm": "audio/dialogue/cmf_material_categories-en-calm.mp3"
+          "guide": "audio/guide-v3/cmf_material_categories-en-warm.mp3"
         }
+      },
+      "duration": {
+        "zh": 32.8,
+        "en": 42.56
       }
     },
     {
@@ -386,22 +386,22 @@ window.DUCKO_DIALOGUE = {
       "sources": [
         {
           "title": "UNI_asm6JUNE25.stp · BOARD_ASM 装配（UNIVERSITY(1).zip）",
-          "url": "E:/语料库/UNNC实验室/UNIVERSITY(1).zip → UNIVERSITY/UNI_asm6JUNE25.stp",
+          "url": "",
           "kind": "official",
           "checked_at": "2026-11-20"
         }
       ],
       "audio": {
         "zh": {
-          "warm": "audio/dialogue/cmf_wall_structure-zh-warm.mp3",
-          "happy": "audio/dialogue/cmf_wall_structure-zh-happy.mp3",
-          "calm": "audio/dialogue/cmf_wall_structure-zh-calm.mp3"
+          "guide": "audio/guide-v3/cmf_wall_structure-zh-warm.mp3"
         },
         "en": {
-          "warm": "audio/dialogue/cmf_wall_structure-en-warm.mp3",
-          "happy": "audio/dialogue/cmf_wall_structure-en-happy.mp3",
-          "calm": "audio/dialogue/cmf_wall_structure-en-calm.mp3"
+          "guide": "audio/guide-v3/cmf_wall_structure-en-warm.mp3"
         }
+      },
+      "duration": {
+        "zh": 22.08,
+        "en": 21.84
       }
     },
     {
@@ -444,15 +444,15 @@ window.DUCKO_DIALOGUE = {
       ],
       "audio": {
         "zh": {
-          "warm": "audio/dialogue/cmf_lighting_metamerism-zh-warm.mp3",
-          "happy": "audio/dialogue/cmf_lighting_metamerism-zh-happy.mp3",
-          "calm": "audio/dialogue/cmf_lighting_metamerism-zh-calm.mp3"
+          "guide": "audio/guide-v3/cmf_lighting_metamerism-zh-warm.mp3"
         },
         "en": {
-          "warm": "audio/dialogue/cmf_lighting_metamerism-en-warm.mp3",
-          "happy": "audio/dialogue/cmf_lighting_metamerism-en-happy.mp3",
-          "calm": "audio/dialogue/cmf_lighting_metamerism-en-calm.mp3"
+          "guide": "audio/guide-v3/cmf_lighting_metamerism-en-warm.mp3"
         }
+      },
+      "duration": {
+        "zh": 18.56,
+        "en": 19.52
       }
     },
     {
@@ -495,15 +495,15 @@ window.DUCKO_DIALOGUE = {
       ],
       "audio": {
         "zh": {
-          "warm": "audio/dialogue/cmf_delta_e-zh-warm.mp3",
-          "happy": "audio/dialogue/cmf_delta_e-zh-happy.mp3",
-          "calm": "audio/dialogue/cmf_delta_e-zh-calm.mp3"
+          "guide": "audio/guide-v3/cmf_delta_e-zh-warm.mp3"
         },
         "en": {
-          "warm": "audio/dialogue/cmf_delta_e-en-warm.mp3",
-          "happy": "audio/dialogue/cmf_delta_e-en-happy.mp3",
-          "calm": "audio/dialogue/cmf_delta_e-en-calm.mp3"
+          "guide": "audio/guide-v3/cmf_delta_e-en-warm.mp3"
         }
+      },
+      "duration": {
+        "zh": 17.52,
+        "en": 17.28
       }
     },
     {
@@ -546,15 +546,15 @@ window.DUCKO_DIALOGUE = {
       ],
       "audio": {
         "zh": {
-          "warm": "audio/dialogue/cmf_abs_vs_tpu-zh-warm.mp3",
-          "happy": "audio/dialogue/cmf_abs_vs_tpu-zh-happy.mp3",
-          "calm": "audio/dialogue/cmf_abs_vs_tpu-zh-calm.mp3"
+          "guide": "audio/guide-v3/cmf_abs_vs_tpu-zh-warm.mp3"
         },
         "en": {
-          "warm": "audio/dialogue/cmf_abs_vs_tpu-en-warm.mp3",
-          "happy": "audio/dialogue/cmf_abs_vs_tpu-en-happy.mp3",
-          "calm": "audio/dialogue/cmf_abs_vs_tpu-en-calm.mp3"
+          "guide": "audio/guide-v3/cmf_abs_vs_tpu-en-warm.mp3"
         }
+      },
+      "duration": {
+        "zh": 18.24,
+        "en": 21.68
       }
     },
     {
@@ -597,15 +597,15 @@ window.DUCKO_DIALOGUE = {
       ],
       "audio": {
         "zh": {
-          "warm": "audio/dialogue/cmf_glass_vs_carbon_nylon-zh-warm.mp3",
-          "happy": "audio/dialogue/cmf_glass_vs_carbon_nylon-zh-happy.mp3",
-          "calm": "audio/dialogue/cmf_glass_vs_carbon_nylon-zh-calm.mp3"
+          "guide": "audio/guide-v3/cmf_glass_vs_carbon_nylon-zh-warm.mp3"
         },
         "en": {
-          "warm": "audio/dialogue/cmf_glass_vs_carbon_nylon-en-warm.mp3",
-          "happy": "audio/dialogue/cmf_glass_vs_carbon_nylon-en-happy.mp3",
-          "calm": "audio/dialogue/cmf_glass_vs_carbon_nylon-en-calm.mp3"
+          "guide": "audio/guide-v3/cmf_glass_vs_carbon_nylon-en-warm.mp3"
         }
+      },
+      "duration": {
+        "zh": 20.64,
+        "en": 22.56
       }
     },
     {
@@ -648,15 +648,15 @@ window.DUCKO_DIALOGUE = {
       ],
       "audio": {
         "zh": {
-          "warm": "audio/dialogue/cmf_anodizing_vs_plating-zh-warm.mp3",
-          "happy": "audio/dialogue/cmf_anodizing_vs_plating-zh-happy.mp3",
-          "calm": "audio/dialogue/cmf_anodizing_vs_plating-zh-calm.mp3"
+          "guide": "audio/guide-v3/cmf_anodizing_vs_plating-zh-warm.mp3"
         },
         "en": {
-          "warm": "audio/dialogue/cmf_anodizing_vs_plating-en-warm.mp3",
-          "happy": "audio/dialogue/cmf_anodizing_vs_plating-en-happy.mp3",
-          "calm": "audio/dialogue/cmf_anodizing_vs_plating-en-calm.mp3"
+          "guide": "audio/guide-v3/cmf_anodizing_vs_plating-en-warm.mp3"
         }
+      },
+      "duration": {
+        "zh": 19.12,
+        "en": 19.52
       }
     },
     {
@@ -699,15 +699,15 @@ window.DUCKO_DIALOGUE = {
       ],
       "audio": {
         "zh": {
-          "warm": "audio/dialogue/cmf_matte_vs_gloss-zh-warm.mp3",
-          "happy": "audio/dialogue/cmf_matte_vs_gloss-zh-happy.mp3",
-          "calm": "audio/dialogue/cmf_matte_vs_gloss-zh-calm.mp3"
+          "guide": "audio/guide-v3/cmf_matte_vs_gloss-zh-warm.mp3"
         },
         "en": {
-          "warm": "audio/dialogue/cmf_matte_vs_gloss-en-warm.mp3",
-          "happy": "audio/dialogue/cmf_matte_vs_gloss-en-happy.mp3",
-          "calm": "audio/dialogue/cmf_matte_vs_gloss-en-calm.mp3"
+          "guide": "audio/guide-v3/cmf_matte_vs_gloss-en-warm.mp3"
         }
+      },
+      "duration": {
+        "zh": 18.16,
+        "en": 20.96
       }
     },
     {
@@ -756,15 +756,15 @@ window.DUCKO_DIALOGUE = {
       ],
       "audio": {
         "zh": {
-          "warm": "audio/dialogue/cmf_print_layer_lines-zh-warm.mp3",
-          "happy": "audio/dialogue/cmf_print_layer_lines-zh-happy.mp3",
-          "calm": "audio/dialogue/cmf_print_layer_lines-zh-calm.mp3"
+          "guide": "audio/guide-v3/cmf_print_layer_lines-zh-warm.mp3"
         },
         "en": {
-          "warm": "audio/dialogue/cmf_print_layer_lines-en-warm.mp3",
-          "happy": "audio/dialogue/cmf_print_layer_lines-en-happy.mp3",
-          "calm": "audio/dialogue/cmf_print_layer_lines-en-calm.mp3"
+          "guide": "audio/guide-v3/cmf_print_layer_lines-en-warm.mp3"
         }
+      },
+      "duration": {
+        "zh": 22.64,
+        "en": 24.56
       }
     },
     {
@@ -807,15 +807,15 @@ window.DUCKO_DIALOGUE = {
       ],
       "audio": {
         "zh": {
-          "warm": "audio/dialogue/cmf_physical_sample_comparison-zh-warm.mp3",
-          "happy": "audio/dialogue/cmf_physical_sample_comparison-zh-happy.mp3",
-          "calm": "audio/dialogue/cmf_physical_sample_comparison-zh-calm.mp3"
+          "guide": "audio/guide-v3/cmf_physical_sample_comparison-zh-warm.mp3"
         },
         "en": {
-          "warm": "audio/dialogue/cmf_physical_sample_comparison-en-warm.mp3",
-          "happy": "audio/dialogue/cmf_physical_sample_comparison-en-happy.mp3",
-          "calm": "audio/dialogue/cmf_physical_sample_comparison-en-calm.mp3"
+          "guide": "audio/guide-v3/cmf_physical_sample_comparison-en-warm.mp3"
         }
+      },
+      "duration": {
+        "zh": 17.76,
+        "en": 19.2
       }
     },
     {
@@ -858,15 +858,15 @@ window.DUCKO_DIALOGUE = {
       ],
       "audio": {
         "zh": {
-          "warm": "audio/dialogue/cmf_screen_vs_sample-zh-warm.mp3",
-          "happy": "audio/dialogue/cmf_screen_vs_sample-zh-happy.mp3",
-          "calm": "audio/dialogue/cmf_screen_vs_sample-zh-calm.mp3"
+          "guide": "audio/guide-v3/cmf_screen_vs_sample-zh-warm.mp3"
         },
         "en": {
-          "warm": "audio/dialogue/cmf_screen_vs_sample-en-warm.mp3",
-          "happy": "audio/dialogue/cmf_screen_vs_sample-en-happy.mp3",
-          "calm": "audio/dialogue/cmf_screen_vs_sample-en-calm.mp3"
+          "guide": "audio/guide-v3/cmf_screen_vs_sample-en-warm.mp3"
         }
+      },
+      "duration": {
+        "zh": 19.04,
+        "en": 20.0
       }
     },
     {
@@ -903,15 +903,15 @@ window.DUCKO_DIALOGUE = {
       ],
       "audio": {
         "zh": {
-          "warm": "audio/dialogue/cmf_feeding_product_example-zh-warm.mp3",
-          "happy": "audio/dialogue/cmf_feeding_product_example-zh-happy.mp3",
-          "calm": "audio/dialogue/cmf_feeding_product_example-zh-calm.mp3"
+          "guide": "audio/guide-v3/cmf_feeding_product_example-zh-warm.mp3"
         },
         "en": {
-          "warm": "audio/dialogue/cmf_feeding_product_example-en-warm.mp3",
-          "happy": "audio/dialogue/cmf_feeding_product_example-en-happy.mp3",
-          "calm": "audio/dialogue/cmf_feeding_product_example-en-calm.mp3"
+          "guide": "audio/guide-v3/cmf_feeding_product_example-en-warm.mp3"
         }
+      },
+      "duration": {
+        "zh": 18.0,
+        "en": 17.28
       }
     },
     {
@@ -925,8 +925,8 @@ window.DUCKO_DIALOGUE = {
         "en": []
       },
       "answer": {
-        "zh": "我还没有这个问题的答案。你可以点一个区域，试试推荐问题。比如，问我参观要注意什么，或者为什么换一盏灯，材料看起来会变色。现场的具体情况也可以问工作人员。",
-        "en": "I don't have an answer to that question yet. Choose an area and try one of the suggested questions. For example, ask for visit tips or why a material can look different under another light. Staff can also help with details about the lab."
+        "zh": "这个问题我还没有可靠的答案。你可以问我实验室有哪些制造技术，或者材料墙上展示了什么。现场安排请向工作人员确认。",
+        "en": "I don't have a verified answer for that yet. Try asking about our fabrication techniques or the material wall. For arrangements during your visit, please check with a member of staff."
       },
       "sources": [
         {
@@ -938,15 +938,15 @@ window.DUCKO_DIALOGUE = {
       ],
       "audio": {
         "zh": {
-          "warm": "audio/dialogue/unknown-zh-warm.mp3",
-          "happy": "audio/dialogue/unknown-zh-happy.mp3",
-          "calm": "audio/dialogue/unknown-zh-calm.mp3"
+          "guide": "audio/guide-v3/unknown-zh-warm.mp3"
         },
         "en": {
-          "warm": "audio/dialogue/unknown-en-warm.mp3",
-          "happy": "audio/dialogue/unknown-en-happy.mp3",
-          "calm": "audio/dialogue/unknown-en-calm.mp3"
+          "guide": "audio/guide-v3/unknown-en-warm.mp3"
         }
+      },
+      "duration": {
+        "zh": 11.28,
+        "en": 11.52
       }
     },
     {
@@ -985,15 +985,15 @@ window.DUCKO_DIALOGUE = {
       ],
       "audio": {
         "zh": {
-          "warm": "audio/dialogue/farewell-zh-warm.mp3",
-          "happy": "audio/dialogue/farewell-zh-happy.mp3",
-          "calm": "audio/dialogue/farewell-zh-calm.mp3"
+          "guide": "audio/guide-v3/farewell-zh-warm.mp3"
         },
         "en": {
-          "warm": "audio/dialogue/farewell-en-warm.mp3",
-          "happy": "audio/dialogue/farewell-en-happy.mp3",
-          "calm": "audio/dialogue/farewell-en-calm.mp3"
+          "guide": "audio/guide-v3/farewell-en-warm.mp3"
         }
+      },
+      "duration": {
+        "zh": 8.64,
+        "en": 8.96
       }
     },
     {
@@ -1033,15 +1033,15 @@ window.DUCKO_DIALOGUE = {
       ],
       "audio": {
         "zh": {
-          "warm": "audio/dialogue/visit_rules-zh-warm.mp3",
-          "happy": "audio/dialogue/visit_rules-zh-happy.mp3",
-          "calm": "audio/dialogue/visit_rules-zh-calm.mp3"
+          "guide": "audio/guide-v3/visit_rules-zh-warm.mp3"
         },
         "en": {
-          "warm": "audio/dialogue/visit_rules-en-warm.mp3",
-          "happy": "audio/dialogue/visit_rules-en-happy.mp3",
-          "calm": "audio/dialogue/visit_rules-en-calm.mp3"
+          "guide": "audio/guide-v3/visit_rules-en-warm.mp3"
         }
+      },
+      "duration": {
+        "zh": 14.56,
+        "en": 14.72
       }
     },
     {
@@ -1056,38 +1056,49 @@ window.DUCKO_DIALOGUE = {
           "这是个什么实验室",
           "Fab实验室是什么",
           "介绍一下这个实验室",
-          "这里叫什么"
+          "这里叫什么",
+          "实验室介绍",
+          "介绍一下实验室",
+          "介绍一下创客实验室",
+          "介绍一下宁波诺丁汉大学创客实验室",
+          "这个实验室是做什么的",
+          "这里是做什么的"
         ],
         "en": [
           "What is UNNC-FAB",
           "What kind of lab is this",
           "Tell me about this lab",
-          "What is a Fab Lab"
+          "What is a Fab Lab",
+          "Tell me about the lab",
+          "Tell me about the Fab Lab",
+          "What do you do here",
+          "Introduce the lab",
+          "What is the lab for"
         ]
       },
       "answer": {
-        "zh": "UNNC-FAB 是宁波诺丁汉大学重点支持建设的实验平台，也是宁波市首个符合 Fablab 国际标准的微观装配实验室。我们围绕 3D 打印、CNC 加工、电子电路设计、嵌入式编程、激光切割和机电系统集成等数字制造技术，打造教学与科研融合的平台。",
-        "en": "UNNC-FAB is a key experimental platform supported by the University of Nottingham Ningbo China, and the city's first micro-assembly laboratory meeting international Fablab standards. We focus on digital fabrication technologies such as 3D printing, CNC machining, electronic circuit design, embedded programming, laser cutting, and mechatronics integration."
+        "zh": "欢迎来到宁波诺丁汉大学的 Fab Lab。这里把产品设计和数字制造结合起来。比如，你可以先用三维打印做出外壳，再装入电路，让原型动起来。想了解我们能做什么，还是先看看材料墙？",
+        "en": "Welcome to the Fab Lab at the University of Nottingham Ningbo China. Here we bring product design and digital fabrication together. For example, you can 3D print a case and add electronics to make a working prototype. Would you like to explore our tools or visit the material wall?"
       },
       "sources": [
         {
           "title": "Fab介绍完整.docx · 欢迎来到 UNNC-FAB 实验室章节",
-          "url": "E:/语料库/UNNC实验室/Fab介绍完整.docx",
+          "url": "",
           "kind": "official",
           "checked_at": "2026-11-19"
         }
       ],
       "audio": {
         "zh": {
-          "warm": "audio/dialogue/fab_overview-zh-warm.mp3",
-          "happy": "audio/dialogue/fab_overview-zh-happy.mp3",
-          "calm": "audio/dialogue/fab_overview-zh-calm.mp3"
+          "guide": "audio/guide-v3/fab_overview-zh-warm.mp3"
         },
         "en": {
-          "warm": "audio/dialogue/fab_overview-en-warm.mp3",
-          "happy": "audio/dialogue/fab_overview-en-happy.mp3",
-          "calm": "audio/dialogue/fab_overview-en-calm.mp3"
+          "guide": "audio/guide-v3/fab_overview-en-warm.mp3"
         }
+      },
+      "duration": {
+        "zh": 15.12,
+        "en": 18.88
       }
     },
     {
@@ -1112,8 +1123,8 @@ window.DUCKO_DIALOGUE = {
         ]
       },
       "answer": {
-        "zh": "导览演示已准备好。第一站先认识宁波诺丁汉大学。你可以点击下一站继续，或者随时向我提问。当前页面不会控制机器人移动。",
-        "en": "The tour demo is ready. Our first stop is an introduction to the University of Nottingham Ningbo China. Select the next stop to continue, or ask me a question at any time. This page does not move the robot."
+        "zh": "我们从实验室开始，接着看数字制造技术，最后到材料墙。请点播放听本站讲解，也可以随时回到问答区提问。",
+        "en": "We'll start with the Fab Lab, explore digital fabrication, and finish at the material wall. Press play to hear about this stop. You can return to the question tab at any time."
       },
       "sources": [
         {
@@ -1125,15 +1136,15 @@ window.DUCKO_DIALOGUE = {
       ],
       "audio": {
         "zh": {
-          "warm": "audio/dialogue/tour_start-zh-warm.mp3",
-          "happy": "audio/dialogue/tour_start-zh-happy.mp3",
-          "calm": "audio/dialogue/tour_start-zh-calm.mp3"
+          "guide": "audio/guide-v3/tour_start-zh-warm.mp3"
         },
         "en": {
-          "warm": "audio/dialogue/tour_start-en-warm.mp3",
-          "happy": "audio/dialogue/tour_start-en-happy.mp3",
-          "calm": "audio/dialogue/tour_start-en-calm.mp3"
+          "guide": "audio/guide-v3/tour_start-en-warm.mp3"
         }
+      },
+      "duration": {
+        "zh": 10.16,
+        "en": 11.76
       }
     },
     {
@@ -1164,22 +1175,22 @@ window.DUCKO_DIALOGUE = {
       "sources": [
         {
           "title": "Fab介绍完整.docx · 欢迎来到 UNNC-FAB 实验室章节",
-          "url": "E:/语料库/UNNC实验室/Fab介绍完整.docx",
+          "url": "",
           "kind": "official",
           "checked_at": "2026-11-19"
         }
       ],
       "audio": {
         "zh": {
-          "warm": "audio/dialogue/fabrication_tech-zh-warm.mp3",
-          "happy": "audio/dialogue/fabrication_tech-zh-happy.mp3",
-          "calm": "audio/dialogue/fabrication_tech-zh-calm.mp3"
+          "guide": "audio/guide-v3/fabrication_tech-zh-warm.mp3"
         },
         "en": {
-          "warm": "audio/dialogue/fabrication_tech-en-warm.mp3",
-          "happy": "audio/dialogue/fabrication_tech-en-happy.mp3",
-          "calm": "audio/dialogue/fabrication_tech-en-calm.mp3"
+          "guide": "audio/guide-v3/fabrication_tech-en-warm.mp3"
         }
+      },
+      "duration": {
+        "zh": 16.56,
+        "en": 17.12
       }
     },
     {
@@ -1218,15 +1229,15 @@ window.DUCKO_DIALOGUE = {
       ],
       "audio": {
         "zh": {
-          "warm": "audio/dialogue/overview-zh-warm.mp3",
-          "happy": "audio/dialogue/overview-zh-happy.mp3",
-          "calm": "audio/dialogue/overview-zh-calm.mp3"
+          "guide": "audio/guide-v3/overview-zh-warm.mp3"
         },
         "en": {
-          "warm": "audio/dialogue/overview-en-warm.mp3",
-          "happy": "audio/dialogue/overview-en-happy.mp3",
-          "calm": "audio/dialogue/overview-en-calm.mp3"
+          "guide": "audio/guide-v3/overview-en-warm.mp3"
         }
+      },
+      "duration": {
+        "zh": 11.68,
+        "en": 15.84
       }
     },
     {
@@ -1265,15 +1276,15 @@ window.DUCKO_DIALOGUE = {
       ],
       "audio": {
         "zh": {
-          "warm": "audio/dialogue/location-zh-warm.mp3",
-          "happy": "audio/dialogue/location-zh-happy.mp3",
-          "calm": "audio/dialogue/location-zh-calm.mp3"
+          "guide": "audio/guide-v3/location-zh-warm.mp3"
         },
         "en": {
-          "warm": "audio/dialogue/location-en-warm.mp3",
-          "happy": "audio/dialogue/location-en-happy.mp3",
-          "calm": "audio/dialogue/location-en-calm.mp3"
+          "guide": "audio/guide-v3/location-en-warm.mp3"
         }
+      },
+      "duration": {
+        "zh": 11.12,
+        "en": 12.56
       }
     },
     {
@@ -1288,14 +1299,12 @@ window.DUCKO_DIALOGUE = {
           "这里研究什么",
           "研究方向是什么",
           "有哪些科研项目",
-          "实验室介绍",
           "你们做什么研究"
         ],
         "en": [
           "What does this laboratory research",
           "What research happens here",
           "What are the research areas",
-          "Tell me about the lab",
           "What research do you do"
         ]
       },
@@ -1306,22 +1315,22 @@ window.DUCKO_DIALOGUE = {
       "sources": [
         {
           "title": "Fab介绍完整.docx · 科研领域章节",
-          "url": "E:/语料库/UNNC实验室/Fab介绍完整.docx",
+          "url": "",
           "kind": "official",
           "checked_at": "2026-11-19"
         }
       ],
       "audio": {
         "zh": {
-          "warm": "audio/dialogue/research-zh-warm.mp3",
-          "happy": "audio/dialogue/research-zh-happy.mp3",
-          "calm": "audio/dialogue/research-zh-calm.mp3"
+          "guide": "audio/guide-v3/research-zh-warm.mp3"
         },
         "en": {
-          "warm": "audio/dialogue/research-en-warm.mp3",
-          "happy": "audio/dialogue/research-en-happy.mp3",
-          "calm": "audio/dialogue/research-en-calm.mp3"
+          "guide": "audio/guide-v3/research-en-warm.mp3"
         }
+      },
+      "duration": {
+        "zh": 23.52,
+        "en": 24.16
       }
     },
     {
@@ -1348,8 +1357,8 @@ window.DUCKO_DIALOGUE = {
         ]
       },
       "answer": {
-        "zh": "我是诺丁鸭。我可以介绍学校、回答已收录的问题，还能演示参观流程。你也可以切换不同声音来听。当前演示不会控制机器人移动。",
-        "en": "I am Ducko. I can introduce the university, answer the questions included in this demo, and show a sample tour. You can also compare different voices. This demo does not move the robot."
+        "zh": "你好，我是诺丁鸭。我可以用中文和英文介绍实验室，回答关于数字制造和材料墙的问题。试试问我，三维打印件为什么会有层纹？",
+        "en": "Hello, I'm Ducko. I can introduce the Fab Lab in English and Chinese and answer questions about digital fabrication and our material wall. Try asking why 3D prints have layer lines."
       },
       "sources": [
         {
@@ -1361,17 +1370,68 @@ window.DUCKO_DIALOGUE = {
       ],
       "audio": {
         "zh": {
-          "warm": "audio/dialogue/abilities-zh-warm.mp3",
-          "happy": "audio/dialogue/abilities-zh-happy.mp3",
-          "calm": "audio/dialogue/abilities-zh-calm.mp3"
+          "guide": "audio/guide-v3/abilities-zh-warm.mp3"
         },
         "en": {
-          "warm": "audio/dialogue/abilities-en-warm.mp3",
-          "happy": "audio/dialogue/abilities-en-happy.mp3",
-          "calm": "audio/dialogue/abilities-en-calm.mp3"
+          "guide": "audio/guide-v3/abilities-en-warm.mp3"
         }
+      },
+      "duration": {
+        "zh": 12.08,
+        "en": 14.56
+      }
+    },
+    {
+      "id": "equipment",
+      "title": {
+        "zh": "现场设备",
+        "en": "Identifying equipment"
+      },
+      "questions": {
+        "zh": [
+          "这台设备是什么",
+          "这是什么机器",
+          "这台机器怎么用",
+          "这个设备是做什么的",
+          "这台仪器有什么用",
+          "设备介绍",
+          "仪器用途",
+          "怎么操作这个设备",
+          "它是做什么的"
+        ],
+        "en": [
+          "What is this machine",
+          "How do I use this machine",
+          "What does this equipment do",
+          "What is this instrument for",
+          "What does it do"
+        ]
+      },
+      "sources": [
+        {
+          "title": "演示用一般参观提醒 具体规定待实验室审核",
+          "url": "",
+          "kind": "demo",
+          "checked_at": "2026-11-02"
+        }
+      ],
+      "answer": {
+        "zh": "我还看不到你指的设备。请先看旁边的名称牌，具体用途和操作方法请让现场工作人员介绍。未经允许，请不要操作。",
+        "en": "I can't see which machine you're pointing to. Please check its label and ask a member of staff what it does and how to use it. Please wait for permission before operating it."
+      },
+      "audio": {
+        "zh": {
+          "guide": "audio/guide-v3/equipment-zh-warm.mp3"
+        },
+        "en": {
+          "guide": "audio/guide-v3/equipment-en-warm.mp3"
+        }
+      },
+      "duration": {
+        "zh": 11.44,
+        "en": 11.28
       }
     }
   ],
-  "audio_credit": "预录回答使用 Microsoft Edge Read Aloud 和 Windows 内置合成语音。来源与参数见 audio/dialogue/manifest.json。"
+  "audio_credit": "经授权的 AI 合成讲解音色 · Qwen Audio 3.1 TTS Flash"
 };

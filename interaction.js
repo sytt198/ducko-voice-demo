@@ -3,13 +3,13 @@
 (()=>{
   const entries=window.DUCKO_DIALOGUE?.entries||[], find=id=>entries.find(x=>x.id===id);
   let view='chat',state='idle',sequence=0,controller=null,mic=null,micPending=false,lastId='',autoUntil=0,autoTimer=0,relisten=0,emptyTurns=0,point=0,endedTour=false,playingAnswer=false,lastQuestionURL='',webRec=null;
-  const events=[],points=['overview','visit_rules','fabrication_tech'];
+  const events=[],points=['fab_overview','fabrication_tech','cmf_wall_narration'];
   const L=(zh,en)=>lang==='zh'?zh:en;
   const labels={idle:['等待提问','Ready'],preparing:['准备语音模型','Preparing speech'],permission:['等待麦克风授权','Allow microphone'],listening:['正在听','Listening'],transcribing:['正在识别','Transcribing'],thinking:['正在查找回答','Finding an answer'],speaking:['正在回答','Speaking'],interrupted:['已停止','Stopped'],error:['需要处理','Needs attention']};
   const CMF_NARRATION='cmf_wall_narration';
   const ZONES=[
+    {id:'lab',name:['走进实验室','Fab Lab'],desc:['从设计到原型，看看这里能做什么。','Discover how ideas become working prototypes.'],picks:[['fabrication_tech','有哪些制造技术？','What can I make here?'],['research','研究哪些方向？','Research areas'],['visit_rules','参观要注意什么？','Visit tips']]},
     {id:'campus',name:['认识校园','Campus'],desc:['先认识学校：成立时间、学院设置，校园在哪里。','Start with the university: founding, schools and campus location.'],picks:[['overview','介绍宁诺','About UNNC'],['location','学校在哪里','Campus location']]},
-    {id:'lab',name:['走进实验室','The lab'],desc:['了解 UNNC-FAB：这是什么实验室、有哪些数字制造技术、研究什么方向。','Discover UNNC-FAB: what it is, its fabrication technologies and research.'],picks:[['fab_overview','UNNC-FAB 是什么','What is UNNC-FAB'],['fabrication_tech','有哪些制造技术','Fabrication technologies'],['research','研究方向','Research themes']]},
     {
       id:'cmf',
       name:['CMF 材料墙','CMF wall'],
@@ -66,7 +66,7 @@
       ]
     },
     {id:'visit',name:['参观导览','Visiting'],desc:['参观前先看须知，也可以开启一段分步导览。本演示不会控制机器人移动。','Check the visit reminders, or start a step-by-step tour. This demo does not move the robot.'],picks:[['visit_rules','参观须知','Visit reminders'],['tour_start','开始导览','Start the tour']]},
-    {id:'ducko',name:['关于诺丁鸭','About DUCKO'],desc:['了解我能做什么，结束交流，或者换个声音再听一遍。','See what I can do, end the chat, or listen in another voice.'],picks:[['abilities','你能做什么','What you can do'],['farewell','结束对话','End conversation']]}
+    {id:'ducko',name:['关于诺丁鸭','About DUCKO'],desc:['了解我能做什么，结束交流，或去音色体验试听其他声音。','See what I can do, end the chat, or preview other voices in the Voices tab.'],picks:[['abilities','你能做什么','What you can do'],['farewell','结束对话','End conversation']]}
   ];
   let activeZone=0,activeTopic=0,guided=false;
   function renderZones(){
@@ -86,7 +86,7 @@
       return button;
     }));
     const zone=ZONES[activeZone];
-    const hasNarration=zone.id==='cmf'&&Boolean(find(CMF_NARRATION));
+    const narration=zone.id==='lab'?find('fab_overview'):zone.id==='cmf'?find(CMF_NARRATION):null;
     const nextLabel=activeZone===ZONES.length-1?L('完成引导','Finish walk'):L('下一区域 →','Next area →');
     $('guideCard').dataset.zone=zone.id;
     $('guideBadge').textContent=guided?L(`引导 ${activeZone+1} / ${ZONES.length}`,`Stop ${activeZone+1} / ${ZONES.length}`):L(`区域 ${activeZone+1} / ${ZONES.length}`,`Area ${activeZone+1} / ${ZONES.length}`);
@@ -97,9 +97,9 @@
     $('guideStart').textContent=guided?L('退出引导','Exit walk'):L('按区域引导','Guided walk');
     $('guideFoot').classList.toggle('hidden',!guided);
     $('guideNext').textContent=nextLabel;
-    $('guideListen').classList.toggle('hidden',!hasNarration);
-    $('guideListenText').textContent=L('听本站讲解','Listen to this stop');
-    $('guideListenTime').textContent=L('约 1 分钟','About 1 min');
+    $('guideListen').classList.toggle('hidden',!narration);
+    $('guideListenText').textContent=zone.id==='lab'?L('听实验室简介','Play lab intro'):L('听本站讲解','Play introduction');
+    $('guideListenTime').textContent=narration?.duration?.[lang]?Math.round(narration.duration[lang]/Number($('rate').value))+L(' 秒',' s'):'';
 
     const topicGroup=$('guideTopics');
     const topic=zone.topics?.[activeTopic];
@@ -130,7 +130,7 @@
       button.onclick=()=>answer(L(zh,en),{entryId:id,source:'zone'});
       return button;
     }));
-    $('questionInput').placeholder=topic?L(`例如：${topic.example[0]}`,`Try: ${topic.example[1]}`):L('也可以打字；识别错了在这里修改','Type here, or correct recognized text');
+    $('questionInput').placeholder=topic?L(`例如：${topic.example[0]}`,`Try: ${topic.example[1]}`):L('输入问题，或修改识别结果','Type a question or edit the transcript');
     if(focusedZone) Array.from(nav.children).find(button=>button.dataset.zone===focusedZone)?.focus({preventScroll:true});
     if(focusedTopic) Array.from(topicGroup.children).find(button=>button.dataset.topic===focusedTopic)?.focus({preventScroll:true});
   }
@@ -151,14 +151,14 @@
     renderZones();
     setState('idle');
   }
-  function playCmfNarration(source){
-    const entry=find(CMF_NARRATION);
+  function playNarration(source){
+    const entry=find(ZONES[activeZone].id==='lab'?'fab_overview':CMF_NARRATION);
     if(entry)answer(entry.title[lang],{entryId:entry.id,source,recordQuestion:false});
   }
   function playGuideStep(){
     const zone=ZONES[activeZone];
-    if(zone.id==='cmf'&&find(CMF_NARRATION)){
-      playCmfNarration('guide');
+    if(zone.id==='cmf'||zone.id==='lab'){
+      playNarration('guide');
     }else{
       const first=(zone.topics?.[0].picks||zone.picks).find(([id])=>find(id));
       if(first)answer(L(first[1],first[2]),{entryId:first[0],source:'guide'});
@@ -210,7 +210,7 @@
       source.append(L('来源：','Source: '));
       entry.sources.forEach(({title,url,kind},index)=>{
         if(index)source.append(' · ');
-        const label=title||(kind==='pending'?L('资料待补','Awaiting information'):L('讲解资料','Guide reference'));
+        const label=(lang==='en'&&title?.includes('Fab介绍')?'UNNC Fab Lab introduction':title)||(kind==='pending'?L('资料待补','Awaiting information'):L('讲解资料','Guide reference'));
         if(/^https:\/\//.test(url)){
           const link=document.createElement('a');
           link.href=url;
@@ -229,12 +229,12 @@
     while(transcript.children.length>20)transcript.firstElementChild.remove();
     transcript.scrollTop=transcript.scrollHeight;
   }
-  function clearChat(){cancel({quiet:true});lastId='';emptyTurns=0;$('questionInput').value='';$('transcript').replaceChildren();addTurn('answer',L('你好，我是诺丁鸭。选一个区域听我介绍，或者直接问我校园、实验室和 CMF 材料墙。','Hello, I’m DUCKO. Choose an area to explore, or ask me about campus, the lab or the CMF wall.'));setState('idle',L('新会话已开始。','New conversation.'));emit('session_reset')}
-  function refresh(){renderZones();const dict={navChat:L('语音问答','Ask DUCKO'),navStudio:L('音色体验','Voices'),navTour:L('导览演示','Tour demo'),chatTitle:L('有什么想问我的？','What would you like to know?'),sendQuestion:L('发送','Send'),talkStop:L('停止','Stop'),quickOverview:L('介绍宁诺','About UNNC'),quickRules:L('参观须知','Visit tips'),quickTour:L('开始导览','Start tour'),continuousText:L('连续对话','Keep talking'),clearChat:L('新对话','New chat'),tourTitle:L('跟我逛一逛','Explore with me'),tourBadge:L('导览演示','Demo'),tourPlay:L('播放本站讲解','Play this stop'),tourStop:L('停止讲解','Stop audio'),tourPrev:L('上一站','Previous'),tourEnd:L('结束参观','End tour'),tourWarning:L('当前为手动流程演示，不会控制机器人移动。','Manual demonstration. The robot does not move.'),asrTitle:L('语音识别','Speech recognition'),exportStats:L('导出本次测试统计','Export session stats'),helpTitle:L('如何开启语音问答','Enable voice questions'),chatHelp:L('语音使用说明','Voice setup')};Object.entries(dict).forEach(([id,t])=>$(id).textContent=t);$('questionInput').setAttribute('aria-label',L('提问或修改识别结果','Question or corrected transcript'));const local=useLocal(), browser=window.DuckoBrowserASR?.supported();
+  function clearChat(){cancel({quiet:true});lastId='';emptyTurns=0;$('questionInput').value='';$('transcript').replaceChildren();addTurn('answer',L('你好，我是诺丁鸭。点「听实验室简介」，或问我「这里能做三维打印吗？」','Hi, I’m Ducko. Play the lab intro or ask me, “Can I 3D print here?”'));setState('idle',L('新会话已开始。','New conversation.'));emit('session_reset')}
+  function refresh(){renderZones();$('voiceTag').textContent=L('授权 AI 讲解','AI narration');const dict={navChat:L('语音问答','Ask DUCKO'),navStudio:L('音色体验','Voices'),navTour:L('导览演示','Tour demo'),chatTitle:L('UNNC FabLab 导览','UNNC FabLab tour'),sendQuestion:L('发送','Send'),talkStop:L('停止','Stop'),quickOverview:L('介绍宁诺','About UNNC'),quickRules:L('参观须知','Visit tips'),quickTour:L('开始导览','Start tour'),continuousText:L('连续对话','Keep talking'),clearChat:L('新对话','New chat'),tourTitle:L('跟我逛一逛','Explore with me'),tourBadge:L('导览演示','Demo'),tourPlay:L('播放本站讲解','Play this stop'),tourStop:L('停止讲解','Stop audio'),tourPrev:L('上一站','Previous'),tourEnd:L('结束参观','End tour'),tourWarning:L('当前为手动流程演示，不会控制机器人移动。','Manual demonstration. The robot does not move.'),asrTitle:L('语音识别','Speech recognition'),exportStats:L('导出本次测试统计','Export session stats'),helpTitle:L('如何开启语音问答','Enable voice questions'),chatHelp:L('语音使用说明','Voice setup')};Object.entries(dict).forEach(([id,t])=>$(id).textContent=t);$('questionInput').setAttribute('aria-label',L('提问或修改识别结果','Question or corrected transcript'));const local=useLocal(), browser=window.DuckoBrowserASR?.supported();
     const ready=useWebSpeech()?webSpeechReady():local||(browser&&DuckoBrowserASR.getStatus().ready&&DuckoBrowserASR.getStatus().language===lang);
     $('asrInfo').textContent=useWebSpeech()?L('当前使用在线识别，准确率高，但提问音频会发送到浏览器厂商的语音服务（需联网，中国大陆可能不可用）。注重隐私请切回浏览器本地识别。','Using online recognition: more accurate, but your question audio is sent to the browser vendor speech service (needs internet; may be unavailable in mainland China). For privacy, switch back to browser-local.'):local?L('当前使用本机 Python 识别。提问录音只发送到这台电脑。','Using the local Python recognizer. Audio stays on this computer.'):browser?L('当前使用浏览器本地识别，无需 Python 或账号。首次点击说话需下载模型（中文约 44 MB、英文约 41 MB），录音不会上传。','Using browser-local recognition, without Python or an account. First use downloads a model (44 MB Chinese / 41 MB English). Audio is not uploaded.'):L('请从本机启动入口或 HTTPS 网站打开。直接双击文件仍可文字问答和听回答。','Open the local launcher or the HTTPS website. A directly opened file supports text and playback.');
     $('asrBadge').textContent=ready?L('语音识别已就绪','Speech recognition ready'):browser?L('点击说话，首次准备模型','Tap to speak to prepare the model'):L('文字问答可用','Text questions ready');
-    $('helpBody').textContent=L('推荐使用正常的 Edge、Chrome 或 Firefox 窗口。在线网站会在首次说话时加载浏览器识别模型，无需安装 Python。Windows 本机也可以双击 start_demo.cmd。允许麦克风后说“介绍一下宁波诺丁汉大学”，再追问“它在哪里”。','Use a normal Edge, Chrome or Firefox window. The website loads a browser speech model on first use; Python is not required. Allow the microphone, ask about UNNC, then ask where it is.');
+    $('helpBody').textContent=L('推荐使用正常的 Edge、Chrome 或 Firefox 窗口。在线网站会在首次说话时加载浏览器识别模型，无需安装 Python。Windows 本机也可以双击 start_demo.cmd。允许麦克风后说“介绍一下实验室”，再问“这里有哪些设备？”。','Use a normal Edge, Chrome or Firefox window. The website loads a browser speech model on first use; Python is not required. Allow the microphone, ask about the Fab Lab, then ask about equipment.');
     $('helpCommands').textContent=L('Windows：双击 start_demo.cmd\nLinux：sh start.sh（未安装 Vosk 时自动使用浏览器识别）','Windows: start_demo.cmd\nLinux: sh start.sh (browser recognition is used if Vosk is not installed)');
     $('asrEngineLabel').textContent=L('识别方式','Recognition engine');
     $('asrEngine').options[0].textContent=L('自动选择（本机优先）','Automatic (local server first)');
@@ -244,9 +244,9 @@
     $('selfTestQuestion').disabled=$('selfTestFollowup').disabled=lang!=='zh';
     $('selfTestNote').textContent=L('自检使用预录中文问题，经过真实识别后回答；不会开启麦克风。','The checks transcribe prerecorded Chinese questions, without opening the microphone.');
     $('micDeviceLabel').textContent=L('麦克风输入','Microphone input');$('refreshMics').textContent=L('查看可用麦克风','List microphones');$('lastQuestionLabel').textContent=L('回听刚才的提问（只留在当前页面）','Listen to your last question (this page only)');$('metricsNote').textContent=L('统计只含事件类型、命中条目和耗时，不含提问原文或录音；刷新后清空。','Stats contain event types, entry IDs and timings, not question text or audio. Cleared on refresh.');setState(state);renderTour();}
-  function renderTour(){const current=find(points[point]);if(!current)return;$$('[data-point]').forEach((b,i)=>{b.classList.toggle('active',i===point&&!endedTour);b.classList.toggle('done',i<point||endedTour);b.querySelector('span').textContent=[L('学校概览','UNNC'),L('参观须知','Visit tips'),L('实验展区','Lab area')][i]});$('tourPointTitle').textContent=endedTour?L('参观已结束','Tour complete'):current.title[lang];$('tourPointText').textContent=endedTour?find('farewell').answer[lang]:current.answer[lang];$('tourPrev').disabled=point===0||endedTour;$('tourNext').textContent=endedTour?L('重新开始','Start again'):point===points.length-1?L('完成参观','Finish tour'):L('下一站','Next stop');$('tourProgress').textContent=endedTour?L('已完成','Completed'):`${point+1} / ${points.length}`;$('tourPlay').disabled=endedTour;}
+  function renderTour(){const current=find(points[point]);if(!current)return;$$('[data-point]').forEach((b,i)=>{b.classList.toggle('active',i===point&&!endedTour);b.classList.toggle('done',i<point||endedTour);b.querySelector('span').textContent=[L('实验室','Fab Lab'),L('数字制造','Fabrication'),L('材料墙','CMF wall')][i]});$('tourPointTitle').textContent=endedTour?L('参观已结束','Tour complete'):current.title[lang];$('tourPointText').textContent=endedTour?find('farewell').answer[lang]:current.answer[lang];$('tourPrev').disabled=point===0||endedTour;$('tourNext').textContent=endedTour?L('重新开始','Start again'):point===points.length-1?L('完成参观','Finish tour'):L('下一站','Next stop');$('tourProgress').textContent=endedTour?L('已完成','Completed'):`${point+1} / ${points.length}`;$('tourPlay').disabled=endedTour;}
   function scheduleNext(){if(!$('continuous').checked||!autoUntil||view!=='chat')return;if(Date.now()>=autoUntil){endAuto();setState('idle',L('连续对话已达到两分钟，点击说话可重新开始。','The two-minute session ended. Tap to speak to start again.'));return}clearTimeout(relisten);relisten=setTimeout(()=>startMic(true),350);}
-  async function speak(entry,turn){const start=performance.now();try{let src=entry.audio?.[lang]?.[mood];if(mode==='cloud'&&service?.tts_available){setState('thinking',L('正在生成语音…','Generating speech…'));controller=new AbortController();const response=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:entry.answer[lang],language:lang,emotion:mood,...(cloneReady&&cloneVoice?{voice_id:cloneVoice}:{})}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(90000)])});const data=await response.json();if(!response.ok)throw new Error(data.error||'Speech generation failed');src=data.audio_url}if(turn!==sequence)return;if(!src)throw new Error(L('该回答没有音频，请检查完整演示包。','The answer audio is missing.'));setupAudio();player.src=src;activeClip='answer:'+entry.id;player.volume=Number($('volume').value);player.playbackRate=Number($('rate').value);playingAnswer=true;await player.play();if(turn!==sequence)return;setState('speaking',L('正在回答，可点击停止或提出新问题。','Speaking. Stop or ask a new question at any time.'));emit('answer_play',{entryId:entry.id,latency_ms:Math.round(performance.now()-start)});}catch(e){if(turn!==sequence)return;playingAnswer=false;endAuto();setState('error',L('文字回答已显示，但音频未播放：','The answer is shown, but audio failed: ')+e.message);emit('playback_error')}
+  async function speak(entry,turn){const start=performance.now();try{const src=entry.audio?.[lang]?.guide;if(turn!==sequence)return;if(!src)throw new Error(L('该回答没有音频，请检查完整演示包。','The answer audio is missing.'));setupAudio();player.src=src;activeClip='answer:'+entry.id;player.volume=Number($('volume').value);player.playbackRate=Number($('rate').value);playingAnswer=true;await player.play();if(turn!==sequence)return;setState('speaking',L('正在回答，可点击停止或提出新问题。','Speaking. Stop or ask a new question at any time.'));emit('answer_play',{entryId:entry.id,latency_ms:Math.round(performance.now()-start)});}catch(e){if(turn!==sequence)return;playingAnswer=false;endAuto();setState('error',L('文字回答已显示，但音频未播放：','The answer is shown, but audio failed: ')+e.message);emit('playback_error')}
   }
   async function answer(text,{entryId=null,source='typed',recordQuestion=true}={}){text=text.trim();if(!text)return;const keep=$('continuous').checked&&autoUntil>Date.now();cancel({keepAuto:keep,quiet:true});const turn=sequence;setState('thinking');if(recordQuestion){$('questionInput').value=text;addTurn('user',text)}const result=entryId?{action:'answer',id:entryId}:DuckoDialogueEngine.route(text,lang,{lastId,entries});emit('question',{input:source,entryId:result.id||result.action});if(result.action==='stop'){endAuto();setState('interrupted',L('已停止。','Stopped.'));return}if(result.action==='empty')return;if(result.rate){$('rate').value=String(result.rate);player.playbackRate=result.rate}const entry=find(result.id)||find('unknown');if(!entry){setState('error','Question data is missing');return}lastId=entry.id;addTurn('answer',entry.answer[lang],entry);if(result.end){endAuto();lastId='';endedTour=true;renderTour()}if(result.tour){view='tour';endAuto();point=0;endedTour=false;$$('[data-panel]').forEach(p=>p.classList.toggle('hidden',p.dataset.panel!=='tour'));$$('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view==='tour');b.setAttribute('aria-selected',String(b.dataset.view==='tour'))});renderTour();$('tourPointText').textContent=entry.answer[lang]}
     await speak(entry,turn);
@@ -318,14 +318,14 @@
   }
   $('asrEngine').onchange=()=>{cancel({quiet:true});refresh();setState('idle')};$('selfTestQuestion').onclick=()=>selfTest(false);$('selfTestFollowup').onclick=()=>selfTest(true);$('micBtn').onclick=()=>startMic(false);$('talkStop').onclick=()=>{cancel();emit('stop')};$('questionForm').onsubmit=e=>{e.preventDefault();answer($('questionInput').value)};$$('[data-quick]').forEach(b=>b.onclick=()=>answer(b.dataset.quick==='overview'?L('介绍宁诺','Tell me about UNNC'):b.dataset.quick==='visit_rules'?L('参观需要注意什么','What are the visit rules?'):L('开始导览','Start tour'),{entryId:b.dataset.quick==='tour_start'?null:b.dataset.quick,source:'button'}));
   $('guideStart').onclick=()=>guided?stopGuide():startGuide();$('guideNext').onclick=nextGuide;
-  $('guideListen').onclick=()=>playCmfNarration('zone');
+  $('guideListen').onclick=()=>playNarration('zone');
   $$('[data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view));$('clearChat').onclick=clearChat;$('chatHelp').onclick=()=>$('voiceHelp').showModal();$('closeHelp').onclick=()=>$('voiceHelp').close();$('continuous').onchange=()=>{if(!$('continuous').checked){cancel();return}autoUntil=Date.now()+120000;emptyTurns=0;autoTimer=setInterval(()=>{if(state==='preparing'){$('autoTime').textContent=L('准备中','Preparing');return}const remaining=Math.max(0,Math.ceil((autoUntil-Date.now())/1000));$('autoTime').textContent=remaining+'s';if(!remaining)cancel()},500);emit('continuous_start');startMic(false)};
   player.addEventListener('ended',()=>{if(!playingAnswer)return;playingAnswer=false;setState('idle',L('回答结束，可以继续提问。','Finished. Ask another question.'));scheduleNext()});player.addEventListener('error',()=>{if(!playingAnswer)return;playingAnswer=false;endAuto();setState('error',L('回答音频无法播放，可先阅读文字。','Answer audio failed. You can read the text.'))});
-  $$('[data-lang]').forEach(b=>{const previous=b.onclick;b.onclick=e=>{cancel({quiet:true});previous(e);lastId='';$('transcript').replaceChildren();$('questionInput').value='';refresh();addTurn('answer',L('已切换中文，可以开始提问。','English selected. Ask me a question.'));setState('idle')}});
+  $$('[data-lang]').forEach(b=>{const previous=b.onclick;b.onclick=e=>{cancel({quiet:true});previous(e);lastId='';$('transcript').replaceChildren();$('questionInput').value='';refresh();addTurn('answer',L('已切换中文。试试问我「实验室研究什么？」','Try asking “What does the Fab Lab research?”'));setState('idle')}});
   $$('[data-mood]').forEach(b=>{const previous=b.onclick;b.onclick=e=>{cancel({quiet:true});previous(e);refresh()}});
   ['voiceBtn','settingsBtn'].forEach(id=>{const previous=$(id).onclick;$(id).onclick=e=>{cancel({quiet:true});previous(e);setState('idle')}});
   const oldCheck=$('refreshService').onclick;$('refreshService').onclick=async()=>{await oldCheck();refresh()};
   $('tourStop').onclick=()=>cancel();$('tourNext').onclick=()=>{cancel({quiet:true});if(endedTour){point=0;endedTour=false}else if(point<points.length-1)point++;else endedTour=true;renderTour();setState('idle');emit('tour_step',{point:endedTour?'complete':points[point]})};$('tourPrev').onclick=()=>{cancel({quiet:true});point=Math.max(0,point-1);endedTour=false;renderTour();setState('idle')};$$('[data-point]').forEach(b=>b.onclick=()=>{cancel({quiet:true});point=Number(b.dataset.point);endedTour=false;renderTour();setState('idle')});$('tourPlay').onclick=()=>{const entry=find(points[point]);renderTour();answer(entry.title[lang],{entryId:entry.id,source:'tour'})};$('tourEnd').onclick=()=>answer(L('结束参观','End tour'));
   $('exportStats').onclick=()=>{const blob=new Blob([JSON.stringify({version:'0.2',created_at:new Date().toISOString(),contains_audio:false,contains_transcript:false,events},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ducko-session-stats.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-  $('refreshMics').onclick=async()=>{try{if(!navigator.mediaDevices?.enumerateDevices)throw new Error(L('此浏览器无法列出麦克风。','This browser cannot list microphones.'));const chosen=$('micDevice').value,devices=await navigator.mediaDevices.enumerateDevices();$('micDevice').replaceChildren(new Option(L('系统默认麦克风','System default'),'',true,false));devices.filter(d=>d.kind==='audioinput').forEach((d,i)=>$('micDevice').append(new Option(d.label||L('麦克风 ','Microphone ')+(i+1),d.deviceId)));if(Array.from($('micDevice').options).some(o=>o.value===chosen))$('micDevice').value=chosen;$('settingsMessage').textContent=L('选择设备后关闭设置，再点击说话测试。','Choose a device, close settings, then tap to speak.')}catch(e){$('settingsMessage').textContent=e.message}};$('micDevice').onchange=()=>cancel({quiet:true});$('settingsDialog').addEventListener('close',()=>$('lastQuestionAudio').pause());window.addEventListener('pagehide',()=>{if(lastQuestionURL)URL.revokeObjectURL(lastQuestionURL)});document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()});window.addEventListener('pagehide',()=>cancel());window.DuckoChat={refresh};clearChat();refresh();
+  $('refreshMics').onclick=async()=>{try{if(!navigator.mediaDevices?.enumerateDevices)throw new Error(L('此浏览器无法列出麦克风。','This browser cannot list microphones.'));const chosen=$('micDevice').value,devices=await navigator.mediaDevices.enumerateDevices();$('micDevice').replaceChildren(new Option(L('系统默认麦克风','System default'),'',true,false));devices.filter(d=>d.kind==='audioinput').forEach((d,i)=>$('micDevice').append(new Option(d.label||L('麦克风 ','Microphone ')+(i+1),d.deviceId)));if(Array.from($('micDevice').options).some(o=>o.value===chosen))$('micDevice').value=chosen;$('settingsMessage').textContent=L('选择设备后关闭设置，再点击说话测试。','Choose a device, close settings, then tap to speak.')}catch(e){$('settingsMessage').textContent=e.message}};$('micDevice').onchange=()=>cancel({quiet:true});$('settingsDialog').addEventListener('close',()=>$('lastQuestionAudio').pause());window.addEventListener('pagehide',()=>{if(lastQuestionURL)URL.revokeObjectURL(lastQuestionURL)});document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()});window.addEventListener('pagehide',()=>cancel());$('rate').addEventListener('input',renderZones);window.DuckoChat={refresh};clearChat();refresh();
 })();

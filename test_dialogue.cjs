@@ -80,3 +80,31 @@ for (const entry of entries.filter(entry => entry.id.startsWith('cmf_'))) {
   }
 }
 console.log(verified + ' dialogue routing checks passed');
+const coverage = [
+  ['介绍一下宁波诺丁汉大学创客实验室','zh','fab_overview'],
+  ['实验室介绍','zh','fab_overview'],
+  ['What does the Fab Lab research?','en','research'],
+  ['Tell me about the lab','en','fab_overview'],
+  ['这里能做三维打印吗','zh','fabrication_tech'],
+  ['What equipment does the Fab Lab have?','en','fabrication_tech'],
+  ['这个实验室几点开门','zh','unknown'],
+  ['When does the Fab Lab open?','en','unknown'],
+  ['Where is the Fab Lab?','en','unknown'],
+  ['Where is it?','en','unknown','fab_overview'],
+  ['How do I use this machine?','en','equipment']
+];
+for (const [question, language, id, lastId] of coverage) {
+  assert.equal(route(question, language, {entries,lastId}).id,id,question);
+}
+for (const entry of entries) {
+  for (const language of ['zh','en']) {
+    for (const q of entry.questions[language]) {
+      const lastId=entry.id==='location'?'overview':'';
+      assert.equal(route(q,language,{entries,lastId}).id,entry.id,q);
+    }
+    const audio=entry.audio[language];
+    assert.deepEqual(Object.keys(audio),['guide']);
+    assert.ok(audio.guide.endsWith('/'+entry.id+'-'+language+'-warm.mp3'));
+  }
+}
+console.log('All bilingual aliases, extra Fab Lab cases and dedicated guide tracks passed');
