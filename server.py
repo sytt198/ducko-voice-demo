@@ -20,6 +20,7 @@ from pathlib import Path
 import re
 import secrets
 import socket
+import struct
 import threading
 import time
 import urllib.error
@@ -28,11 +29,14 @@ import urllib.request
 import wave
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import knowledge_qa
+
 MAX_AUDIO = 10 * 1024 * 1024
 MAX_BODY = 15 * 1024 * 1024
 MAX_GENERATED_AUDIO = 16 * 1024 * 1024
 MAX_CACHE_BYTES = 64 * 1024 * 1024
 AUDIO_CACHE_TTL = 30 * 60
+CONTEXT_TTL = 5 * 60
 MODEL = 'qwen-audio-3.1-tts-flash'
 VOICE = 'longanhuan_v3.1'
 EMOTIONS = {
@@ -175,6 +179,13 @@ class App:
         self.voice = VOICE
         self.valid_workspace = bool(re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9-]{0,99}', self.workspace))
         self.configured = bool(self.key and self.valid_workspace and self.region in ('cn-beijing', 'ap-southeast-1'))
+        self.agent_id = env.get('DUCKO_KNOWLEDGE_AGENT_ID', '').strip()
+        self.guide_voice = env.get('DUCKO_GUIDE_VOICE_ID', '').strip()
+        self.guide_only = env.get('DUCKO_GUIDE_ONLY', '1' if self.agent_id else '0') == '1'
+        self.rag_available = bool(self.configured and self.region == 'cn-beijing'
+                                  and re.fullmatch(r'aid-[a-zA-Z0-9_-]{1,128}', self.agent_id)
+                                  and re.fullmatch(re.escape(MODEL) + r'-[a-zA-Z0-9_.-]{1,200}', self.guide_voice))
+        self.contexts = OrderedDict()
         self.base = f'https://{self.workspace}.{self.region}.maas.aliyuncs.com/api/v1'
         self.opener = urllib.request.build_opener(NoRedirect())
         # Separate downloader: it never receives the model Authorization header.
@@ -191,8 +202,9 @@ class App:
     def status(self):
         return {
             'configured': self.configured,
-            'tts_available': self.configured,
-            'clone_available': self.configured,
+            'tts_available': self.configured and not self.guide_only,
+            'clone_available': self.configured and not self.guide_only,
+            'rag_available': self.rag_available,
             'online_verified': False,
             'model': self.model,
             'emotions': list(EMOTIONS),
@@ -201,6 +213,48 @@ class App:
             'message': '云端参数已配置，权限及额度以实际调用结果为准。' if self.configured else '演示模式：播放内置样音。实时生成和声音复刻尚未接入。',
             **self.asr.status(),
         }
+
+    def ask(self, body):
+        if not self.rag_available:
+            raise APIError(503, '尚未配置知识问答。', 'rag_unavailable')
+        question, language = body.get('question'), body.get('language')
+        ident = body.get('previous_id')
+        if (body.keys() - {'language', 'question', 'previous_id'}
+                or language not in ('zh', 'en')
+                or not isinstance(question, str) or not question.strip() or len(question) > 200
+                or re.search(r'[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff]', question)
+                or ('previous_id' in body and (not isinstance(ident, str)
+                                               or not re.fullmatch('[a-f0-9]{32}', ident)))):
+            raise APIError(400, '请用中文或英文提问，限 200 字。', 'invalid_request')
+        question = ' '.join(question.split())
+        with self.cache_lock:
+            now = time.monotonic()
+            while self.contexts and next(iter(self.contexts.values()))[0] <= now:
+                self.contexts.popitem(last=False)
+            context = self.contexts.get(ident)
+        previous = context[2] if context and context[1] == language else None
+        try:
+            result = knowledge_qa.ask(workspace=self.workspace, key=self.key, agent_id=self.agent_id,
+                                      question=question, language=language, previous=previous)
+        except knowledge_qa.KnowledgeError as exc:
+            status = {'timeout': 504, 'rate_limited': 429, 'config': 503}.get(exc.code, 502)
+            raise APIError(status, '暂时无法查询百炼知识库。', 'rag_' + exc.code) from None
+        if not result or not result.get('sources') or not result.get('answer'):
+            return {'fallback': True}
+        answer = result['answer']
+        # Voice and instructions are server-controlled. Never expose the upstream URL.
+        try:
+            audio = self.tts({'language': language, 'text': answer, 'emotion': 'neutral',
+                              'voice_id': self.guide_voice})['audio_url']
+        except APIError:
+            audio = None
+        answer_id = secrets.token_hex(16)
+        with self.cache_lock:
+            while len(self.contexts) >= 32:
+                self.contexts.popitem(last=False)
+            self.contexts[answer_id] = (time.monotonic() + CONTEXT_TTL, language,
+                                        {'question': question, 'answer': answer})
+        return {'answer': answer, 'sources': result['sources'], 'audio_url': audio, 'answer_id': answer_id}
 
     def cloud(self, path, payload, timeout=30):
         self.require_cloud()
@@ -304,6 +358,15 @@ class App:
             raw = b''.join(chunks)
             if len(raw) < 44 or raw[:4] != b'RIFF' or raw[8:12] != b'WAVE':
                 raise APIError(502, '云端下载结果不是有效的 WAV 音频。', 'invalid_generated_audio')
+            # Streaming PCM sometimes carries maximal placeholders even after download.
+            if (raw[12:16] == b'fmt ' and raw[36:40] == b'data' and raw[20:22] == b'\x01\x00'
+                    and int.from_bytes(raw[4:8], 'little') >= 0x7fffff00
+                    and int.from_bytes(raw[40:44], 'little') >= 0x7fffff00):
+                align = int.from_bytes(raw[32:34], 'little')
+                if not align or len(raw) <= 44 or (len(raw) - 44) % align:
+                    raise APIError(502, '合成语音不完整。', 'invalid_generated_audio')
+                raw = (raw[:4] + struct.pack('<I', len(raw)-8) + raw[8:40]
+                       + struct.pack('<I', len(raw)-44) + raw[44:])
         except (TimeoutError, socket.timeout):
             raise APIError(504, '下载合成音频超时。', 'audio_download_timeout') from None
         except (urllib.error.URLError, OSError):
@@ -499,7 +562,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, self.server.app.status())
             if parsed.path.startswith('/api/audio/'):
                 return self.send_audio(self.server.app.get_audio(parsed.path.removeprefix('/api/audio/')))
-            if parsed.path == '/api/voice':
+            if parsed.path == '/api/voice' and not self.server.app.guide_only:
                 voice = urllib.parse.parse_qs(parsed.query).get('voice_id', [''])[0]
                 return self.send(200, self.server.app.query_voice(voice))
             if parsed.path.startswith('/api/'):
@@ -540,7 +603,8 @@ class Handler(BaseHTTPRequestHandler):
         acquired = False
         try:
             self.local_request()
-            if self.path not in ('/api/tts', '/api/clone', '/api/asr'):
+            if self.path not in ('/api/tts', '/api/clone', '/api/asr', '/api/ask') or (
+                    self.server.app.guide_only and self.path in ('/api/tts', '/api/clone')):
                 raise APIError(404, '接口不存在。', 'not_found')
             if self.headers.get('Content-Type', '').split(';')[0].lower() != 'application/json':
                 raise APIError(415, '接口只接受 JSON。', 'invalid_content_type')
@@ -550,7 +614,7 @@ class Handler(BaseHTTPRequestHandler):
                 length = int(self.headers.get('Content-Length', '0'))
             except ValueError:
                 raise APIError(400, '请求长度无效。', 'invalid_length') from None
-            if length < 1 or length > MAX_BODY:
+            if length < 1 or length > (4096 if self.path == '/api/ask' else MAX_BODY):
                 raise APIError(413, '请求为空或过大。', 'request_too_large')
             raw = self.rfile.read(length)
             if len(raw) != length:
@@ -564,7 +628,9 @@ class Handler(BaseHTTPRequestHandler):
             acquired = self.server.app.slots.acquire(blocking=False)
             if not acquired:
                 raise APIError(429, '已有请求正在处理，请稍后再试。', 'busy')
-            if self.path == '/api/tts':
+            if self.path == '/api/ask':
+                self.send(200, self.server.app.ask(body))
+            elif self.path == '/api/tts':
                 self.send(200, self.server.app.tts(body))
             elif self.path == '/api/asr':
                 self.send(200, self.server.app.asr.transcribe(body))

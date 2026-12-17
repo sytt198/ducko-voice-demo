@@ -101,6 +101,7 @@ for (const entry of entries) {
     for (const q of entry.questions[language]) {
       const lastId=entry.id==='location'?'overview':'';
       assert.equal(route(q,language,{entries,lastId}).id,entry.id,q);
+      assert.ok(!route(q,language,{entries,lastId,knowledge:true}).ask,q);
     }
     const audio=entry.audio[language];
     assert.deepEqual(Object.keys(audio),['guide']);
@@ -108,3 +109,49 @@ for (const entry of entries) {
   }
 }
 console.log('All bilingual aliases, extra Fab Lab cases and dedicated guide tracks passed');
+for(const [question,language] of [
+  ['我想用 3D 打印做一个能弯折的保护套，应该选什么材料？','zh'],
+  ['实验室有哪些研究方向，能用哪些设备？','zh'],
+  ['How could I compare ABS and TPU for a phone case?','en'],
+  ['What research and fabrication tools can I explore at the Fab Lab?','en'],
+  ['Which one would be more flexible?','en'],
+]){
+  const local=route(question,language,{entries});
+  const online=route(question,language,{entries,knowledge:true});
+  assert.ok(!local.ask,question);
+  assert.equal(online.ask,true,question);
+  assert.equal(online.id,local.id,question);
+}
+for(const [question,language] of [
+  ['再讲一遍','zh'],['慢一点','zh'],['请问设备有哪些安全规则？','zh'],
+  ['Stop','en'],['Show me around','en'],['Can I touch this equipment?','en'],['End tour','en'],
+]){
+  for(const lastId of ['','knowledge'])assert.ok(!route(question,language,{entries,knowledge:true,lastId}).ask,question);
+}
+const previous={entries,knowledge:true,lastId:'knowledge'};
+assert.equal(route('Where is it?','en',previous).ask,true);
+assert.equal(route('Repeat','en',previous).id,'knowledge');
+assert.equal(route('Slower','en',previous).rate,.85);
+console.log('Knowledge routing, local fallback and playback controls passed');
+for(const [question,language,id] of [
+  ['我要 3D 打印一个能弯折回弹的软保护套，选什么材料？','zh','cmf_abs_vs_tpu'],
+  ['手机壳要柔软一点，有哪些塑料可以选？','zh','cmf_abs_vs_tpu'],
+  ['What material would work for a flexible protective cover?','en','cmf_abs_vs_tpu'],
+  ['I want a phone case that springs back after bending. What should I use?','en','cmf_abs_vs_tpu'],
+  ['样品在暖光下颜色一样，拿到自然光下怎么就变了？','zh','cmf_lighting_metamerism'],
+  ['两块样板在室内一样，拿到室外怎么对不上了？','zh','cmf_lighting_metamerism'],
+  ['My swatches match under a lamp but look different in daylight. Why?','en','cmf_lighting_metamerism'],
+  ['Why does changing the lighting affect the colors of these parts?','en','cmf_lighting_metamerism'],
+  ['实物和电脑屏幕上选的颜色差好多，怎么确认？','zh','cmf_screen_vs_sample'],
+  ['我能看手机上的色卡直接下单吗？','zh','cmf_screen_vs_sample'],
+  ['The real sample looks nothing like the color on my monitor. Why?','en','cmf_screen_vs_sample'],
+  ['Is an on-screen colour enough to approve production?','en','cmf_screen_vs_sample'],
+  ['对比两种纹理时该怎么摆放样品？','zh','cmf_physical_sample_comparison'],
+  ['Why are there visible lines across my printed part?','en','cmf_print_layer_lines'],
+]){
+  assert.equal(route(question,language,{entries}).id,id,question);
+  const online=route(question,language,{entries,knowledge:true});
+  assert.equal(online.ask,true,question);
+  assert.equal(online.id,id,question);
+}
+console.log('Bilingual CMF scenario fallbacks passed');

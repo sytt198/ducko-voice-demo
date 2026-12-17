@@ -6,6 +6,12 @@
 - 源码：https://github.com/sytt198/ducko-voice-demo
 - 产品需求：[PRD](DUCKO语音交互PRD.html)
 
+## 两种问答模式
+
+GitHub Pages 和双击版根据内置资料匹配答案，播放已审核的双语音频。可以试试「我想打印一个能弯折回弹的保护套，选什么材料？」或 “Why do these samples look different under another light?”
+
+在[配置百炼知识问答](README_API.md#知识问答)的本机网页中，访客还能用自己的说法提问和追问。页面会提示哪些文字发往百炼。固定讲解、标准问法和播放控制仍在本地处理。只有检索得到依据的动态回答才会送去合成讲解语音。音色体验不改变正式讲解。
+
 ## 在线直接说话
 
 1. 用正常的 Edge、Chrome 或 Firefox 打开在线网址。
@@ -53,14 +59,14 @@ sh start.sh
 4. 「按区域引导」提供五个网页主题。「导览演示」有实验室、数字制造、材料墙三个手动点位。现阶段未接机器人定位、移动或自动到点事件。
 5. 音色体验使用 `samples.js`，本机可选合成服务也仅供体验。旧版 `audio/dialogue` 不参与当前问答。
 
-线上采用审核过的固定答案。增加问法时需验证路由。改动答案必须重新生成对应语言的讲解音频，再一起更新数据与音频清单。不要提交复刻参考录音、音色 ID、工作空间或 API Key。
+GitHub Pages 采用审核过的固定答案。增加问法时需验证路由。改动答案必须重新生成对应语言的讲解音频，再一起更新数据与音频清单。不要提交复刻参考录音、音色 ID、工作空间或 API Key。
 
 ## 文件与开发
 
 `index.html`为入口；`interaction.js`管理会话；`dialogue-engine.js`是问答规则；`dialogue-data.js`存答案、来源与音频；`browser-asr.js`调用浏览器Worker；`server.py`提供可选本机接口。
 
 ```bash
-python -m unittest test_server.py
+python -m unittest discover
 node test_dialogue.cjs
 python build_standalone.py
 ```

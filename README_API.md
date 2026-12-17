@@ -1,4 +1,27 @@
-# DUCKO 可选云端语音服务
+# DUCKO 知识问答与语音服务
+
+## 知识问答
+
+本机使用 Python 3.9+，以 `python server.py` 启动，浏览器访问 `http://127.0.0.1:8765/`。服务端从进程环境读取配置，不会自动载入 .env 文件。
+
+| 配置 | 取值 |
+| --- | --- |
+| `DASHSCOPE_REGION` | `cn-beijing` |
+| `DASHSCOPE_WORKSPACE_ID` | 与应用、音色相同的北京业务空间 |
+| `DASHSCOPE_API_KEY` | 只在服务端输入，须能调用知识问答和语音合成 |
+| `DUCKO_KNOWLEDGE_AGENT_ID` | [百炼知识问答](https://help.aliyun.com/zh/model-studio/knowledgechat)发布渠道中的应用 ID，前缀为 `aid-` |
+| `DUCKO_GUIDE_VOICE_ID` | 已授权且绑定 `qwen-audio-3.1-tts-flash` 的复刻音色 |
+| `DUCKO_GUIDE_ONLY` | 导览使用 `1`，关闭直接配音、查询音色和复刻接口，保留内置试听 |
+
+同源页面读取 `GET /api/status` 的 `rag_available`。开关只代表已配置，权限和余额需用实际回答验证。打开问答页后，输入一个标准题库之外的实验室问题，再用英文提问。确认回答带有来源并可播放。问答和语音合成可能按量计费。
+
+自由提问通过 `POST /api/ask` 发送 JSON。字段为 `language`（zh 或 en）、`question`（1 至 200 字符），以及可选的上一轮 `previous_id`。服务器只将问题文字和同语言的最近一轮上下文交给已发布应用。问答模型与知识库在百炼中选择。默认浏览器本地语音识别不向此接口发送原始录音。
+
+有依据时返回 `answer`、`sources`、`answer_id` 和同源 `audio_url`。合成失败时音频为空，文字保留。无检索依据时返回 `{"fallback":true}`。服务异常时客户端提示并尝试本地答案。上下文标识有效 5 分钟，最多保留 32 轮。合成音频至多缓存 8 条、64 MB、30 分钟，均在本机内存中，过期项随下一次访问清理。
+
+此演示服务仅监听本机。GitHub Pages 不执行 Python。不要把密钥写入 HTML、JS、仓库或网址。若需公网实时问答，应另设带身份验证、调用限额和计费控制的 HTTPS 后端。
+
+## 独立语音体验模式
 
 先用内置音频试听，无需阿里云账号。此后端可选接入百炼，使用同一个 `qwen-audio-3.1-tts-flash` 模型完成情绪语音和声音复刻。
 

@@ -22,6 +22,17 @@
     ['cmf_anodizing_vs_plating', /阳极氧化.*电镀|电镀.*阳极氧化|anodi[sz].*(?:electro)?plat|(?:electro)?plat.*anodi[sz]/],
     ['cmf_matte_vs_gloss', /[哑亚]光.*亮(?:光|面)|亮(?:光|面).*[哑亚]光|matte.*glos|glos.*matte/],
   ];
+  // Require both cues in either order. These are local fallbacks, never exact aliases.
+  const cmfSituations = [
+    ['cmf_screen_vs_sample', /屏幕|显示器|电脑上|手机上|电子稿|screen|monitor|display|digitalmockup/,
+      /颜色|色号|色差|色卡|色样|偏色|变色|实物|样板|潘通|colou?r|hue|shade|swatch|pantone|physicalsample/],
+    ['cmf_lighting_metamerism', /换了?一?盏?灯|灯光|日光|阳光|自然光|光线|光源|暖光|冷光|灯下|白光|室内.*室外|daylight|sunlight|lighting|(?:under|different|another|warm|cool|change.*)light|lamp|sunshine|indoors.*outside/,
+      /颜色|色差|色样|同色|变色|色偏|偏色|(?:样品|样板|色卡).*(?:变|不同|不一样|对不上)|colou?r|shade|swatch|match|samples?.*(?:differ|change)/],
+    ['cmf_abs_vs_tpu', /保护套|护套|手机壳|保护壳|外壳|软壳|软套|塑料|打印材料|3d打印|三维打印|3dprint|tpu|abs|case|cover|sleeve|shell|plastic|filament/,
+      /软|弯折|弯曲|可弯|回弹|弹性|柔韧|柔性|能折|flexib|soft(?!ware)|bend|spring.?back|bounce.?back|elastic|pliable/],
+    ['cmf_physical_sample_comparison', /纹理|纹路|texture/, /比较|对比|对照|挑选|怎么选|compar|choos|pick|sidebyside/],
+    ['cmf_print_layer_lines', /打印|fdm|sla|3dprint|printedpart/, /一层层|一圈圈|一道道|层层|条纹|叠层|分层|台阶|ridges|visiblelines|lines.*curv|staircase/],
+  ];
   function routeImpl(text, language, context={}) {
     const q=normalize(text), last=context.lastId;
     if(!q)return {action:'empty'};
@@ -33,12 +44,22 @@
     if(/安全|注意|须知|规则|拍照|能碰|操作设备|safety|rules|careful|takephotos|touch.*equipment/.test(q))return {action:'answer',id:'visit_rules'};
     const entries=context.entries||[];
     // Resolve references before aliases such as "Where is it?".
-    if(/^(它在哪里|他在哪里|她在哪里|那在哪|在哪里|在哪|whereisit|whereisthat)$/.test(q))
+    if(/^(它在哪里|他在哪里|她在哪里|那在哪|在哪里|在哪|whereisit|whereisthat)$/.test(q)){
+      if(context.knowledge&&last==='knowledge')return {action:'answer',id:'unknown',ask:true};
       return {action:'answer',id:['overview','location'].includes(last)?'location':'unknown'};
+    }
     const exact=entries.find(entry=>(entry.questions?.[language]||[]).some(p=>normalize(p)===q));
     if(exact)return {action:'answer',id:exact.id};
+    // A broad keyword match is only a fallback when the knowledge service is on.
+    const match=keywordRoute(q,last,entries);
+    if(context.knowledge&&match.id!=='cmf_wall_narration')match.ask=true;
+    return match;
+  }
+  function keywordRoute(q,last,entries){
     const followup=cmfFollowups.find(([id,pattern])=>pattern.test(q)&&entries.some(entry=>entry.id===id));
     if(followup)return {action:'answer',id:followup[0]};
+    const situation=cmfSituations.find(([id,subject,feature])=>subject.test(q)&&feature.test(q)&&entries.some(entry=>entry.id===id));
+    if(situation)return {action:'answer',id:situation[0]};
     if(/(?:颜色|色彩|材料|表面处理)分别.*什么|whatdoescmfmean/.test(q))return {action:'answer',id:'cmf_definition'};
     if(/(?:材料墙|cmfwall).*(?:讲解|介绍|introduction)|(?:介绍|带我看).*材料墙/.test(q))return {action:'answer',id:'cmf_wall_narration'};
     if(/cmf墙|这面墙|材料墙|这面材料墙|展板|样品盒|墙上的材料|cmf.*(是什么|什么|意思|展示|重要|定义|分类)|什么是cmf|为什么cmf|cmf.*standfor|what.*cmf|cmfwall|thewall|displayboard|materialwall|增材|减材|成形工艺|材料怎么分类|工艺对应.*材料|additive|subtractive/.test(q))return {action:'answer',id:cmfRoute(q,last)};

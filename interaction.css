@@ -39,6 +39,8 @@
 }
 .guide-desc{order:4}
 #voiceTag{white-space:nowrap}
+#voiceTag.knowledge-on{white-space:normal;line-height:1.35;color:#09657b}
+.turn .answer-source{overflow-wrap:anywhere}
 @media(min-width:700px) and (max-height:600px){
   .chat-panel{gap:5px}
   .chat-panel .transcript{min-height:58px;padding:6px 10px}
