@@ -48,6 +48,16 @@
 <dialog id="settingsDialog"><div class="dialog-head"><h2 data-i18n="settings">播放设置</h2><button class="icon-btn" data-close="settingsDialog" aria-label="关闭">✕</button></div><div class="service"><strong id="serviceState">内置样音模式</strong><span class="small" id="serviceInfo">不需要 API Key，播放随演示附带的音频。</span></div><label class="settings-field"><span data-i18n="volume">播放音量</span><input id="volume" type="range" min="0" max="1" step=".05" value=".9"></label><label class="settings-field"><span data-i18n="rate">播放速度</span><select id="rate"><option value="0.85">0.85×</option><option value="1" selected>1.0×</option><option value="1.15">1.15×</option></select></label><p class="small" data-i18n="rateHint">速度调整只改变播放速度，不代表模型情绪控制。</p><label class="settings-field"><span data-i18n="mode">声音来源</span><select id="mode"><option value="samples">内置样音</option><option value="cloud" id="cloudOption" disabled>在线合成（未连接）</option></select><button class="inline" id="resetVoice">恢复在线预设音色</button></label><label class="settings-field"><span data-i18n="customText">在线合成的讲解词</span><textarea id="customText" maxlength="600" placeholder="接通语音服务后，可以在这里修改讲解内容。" disabled></textarea></label><div class="row"><button class="secondary" id="refreshService" data-i18n="checkService">检查本地服务</button><button class="secondary" id="fullscreenBtn" data-i18n="fullscreen">全屏显示</button></div><p class="message" id="settingsMessage"></p><p class="notice" id="audioCredit">样音来源加载中。</p><div class="recognition-status"><strong id="asrTitle">语音识别</strong><p id="asrInfo"></p><label class="settings-field"><span id="micDeviceLabel">麦克风输入</span><select id="micDevice"><option value="">系统默认麦克风</option></select></label><button class="secondary" id="refreshMics">查看可用麦克风</button><div id="lastQuestionBox" class="hidden"><p class="small" id="lastQuestionLabel">回听刚才的提问（只留在当前页面）</p><audio id="lastQuestionAudio" controls preload="none" class="sample-audio"></audio></div><label class="settings-field"><span id="asrEngineLabel">识别方式</span><select id="asrEngine"><option value="auto">自动选择（本机优先）</option><option value="browser">浏览器本地识别</option><option value="webspeech">在线识别（需联网）</option></select></label><div class="row"><button class="secondary" id="selfTestQuestion">识别示例提问</button><button class="secondary" id="selfTestFollowup">识别示例追问</button></div><p class="data-note" id="selfTestNote">示例自检不会开启麦克风。</p><button class="secondary" id="exportStats">导出本次测试统计</button><p class="data-note" id="metricsNote"></p></div></dialog>
 <dialog id="voiceHelp"><div class="dialog-head"><h2 id="helpTitle">如何开启语音问答</h2><button class="icon-btn" id="closeHelp" aria-label="关闭">✕</button></div><p id="helpBody" class="dialog-help"></p><pre class="dialog-help"><code id="helpCommands"></code></pre><p class="data-note">模型只需安装一次。具体步骤见完整包内 README_ASR.md。</p></dialog>
 <audio id="player" preload="metadata"></audio>
+<template id="pilotTemplate">
+<dialog id="pilotDialog" aria-labelledby="pilotTitle">
+  <div class="dialog-head"><h2 id="pilotTitle">北京云端问答私测</h2><button class="icon-btn" id="pilotClose" type="button" aria-label="关闭">✕</button></div>
+  <p class="desc" id="pilotNotice"></p>
+  <label class="settings-field"><span id="pilotAddressLabel"></span><input id="pilotAddress" type="url" placeholder="https://….cn-beijing.fcapp.run/api/ask" autocomplete="off" spellcheck="false"></label>
+  <label class="settings-field"><span id="pilotTokenLabel"></span><input id="pilotToken" type="password" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+  <p class="message" id="pilotMessage" role="status"></p>
+  <div class="row"><button type="button" class="primary" id="pilotEnable"></button><button type="button" class="secondary" id="pilotSkip"></button></div>
+</dialog>
+</template>
 <script src="samples.js"></script>
 <script src="dialogue-data.js?v=20261217-guide"></script>
 <script src="dialogue-engine.js?v=20261217-rag"></script>
@@ -75,7 +85,7 @@ $('playBtn').onclick=play;$('stopBtn').onclick=stop;$('seek').oninput=()=>{if(Nu
 $$('[data-mood]').forEach(b=>b.onclick=()=>{stop();mood=b.dataset.mood;update();say(tr('ready'))});$$('[data-lang]').forEach(b=>b.onclick=()=>{stop();lang=b.dataset.lang;update();say(tr('ready'))});
 $('voiceBtn').onclick=()=>{stop();$('voiceDialog').showModal();};$('settingsBtn').onclick=()=>$('settingsDialog').showModal();$$('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());$('voiceDialog').addEventListener('close',()=>{if(recording)finishRecord();$('referencePlayer').pause()});
 function renderService(){
-  const tts=!!service?.tts_available,rag=service?.rag_available===true;
+  const tts=!!service?.tts_available,rag=service?.rag_available===true||window.DuckoChat?.pilotActive?.();
   const label=(zh,en)=>lang==='zh'?zh:en;
   $('serviceState').textContent=rag?label('百炼知识问答已开启','Bailian knowledge Q&A enabled'):label('内置问答与讲解','Built-in answers and tours');
   $('serviceInfo').textContent=rag
@@ -151,4 +161,4 @@ $('useCloneBtn').onclick=()=>{if(!service?.tts_available||!cloneReady)return;sto
 window.addEventListener('pagehide',()=>{stop();if(recording)finishRecord();if(referenceURL)URL.revokeObjectURL(referenceURL)});update();say(tr('intro'));checkService();
 </script>
 <script src="browser-asr.js?v=20261102-3"></script>
-<script src="interaction.js?v=20261217-rag"></script></body></html>
+<script src="interaction.js?v=20261217-pilot"></script></body></html>

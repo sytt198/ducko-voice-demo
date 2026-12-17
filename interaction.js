@@ -203,6 +203,7 @@
     const speaker=document.createElement('span');
     speaker.className='speaker';
     speaker.textContent=role==='user'?L('你','You'):L('诺丁鸭','DUCKO');
+    if(pilot&&entry?.id==='knowledge')speaker.textContent+=L(' · 云端',' · Cloud');
     const content=document.createElement('div');
     content.textContent=text;
     wrap.append(speaker,content);
@@ -232,7 +233,66 @@
     transcript.scrollTop=transcript.scrollHeight;
   }
   function clearChat(){cancel({quiet:true});resetContext();emptyTurns=0;$('questionInput').value='';$('transcript').replaceChildren();addTurn('answer',L('你好，我是诺丁鸭。点「听实验室简介」，或问我「这里能做三维打印吗？」','Hi, I’m Ducko. Play the lab intro or ask me, “Can I 3D print here?”'));setState('idle',L('新会话已开始。','New conversation.'));emit('session_reset')}
-  function refresh(){renderZones();const online=service?.rag_available===true;
+  let pilot=null,pilotButton=null,pilotTimer=0;
+  const knowledgeEnabled=()=>service?.rag_available===true||!!pilot;
+  function disablePilot(){
+    clearTimeout(pilotTimer);
+    pilot=null;
+    resetContext();
+    refresh();
+    renderService();
+  }
+  function setupPilot(){
+    if(location.origin!=='https://sytt198.github.io'||!['/ducko-voice-demo/','/ducko-voice-demo/index.html'].includes(location.pathname)||
+      window.top!==window||new URLSearchParams(location.search).get('pilot')!=='1')return;
+    document.body.append($('pilotTemplate').content.cloneNode(true));
+    const dialog=$('pilotDialog'),address=$('pilotAddress'),token=$('pilotToken'),message=$('pilotMessage');
+    pilotButton=document.createElement('button');
+    pilotButton.type='button';
+    pilotButton.className='guide-start';
+    pilotButton.id='pilotButton';
+    $('chatState').before(pilotButton);
+    $('chatState').parentElement.style.flexWrap='wrap';
+    function openPilot(){
+      $('pilotTitle').textContent=L('北京云端问答私测','Private Q&A test');
+      $('pilotClose').setAttribute('aria-label',L('关闭','Close'));
+      $('pilotNotice').textContent=L('请核对项目负责人提供的地址。启用后，自由提问文字会经该函数发给百炼，按量计费。口令仅本页有效，刷新即清除。','Verify the endpoint with the project owner. Free-form questions will go through this function to Bailian as text and may incur charges. Reloading clears the passcode.');
+      $('pilotAddressLabel').textContent=L('北京函数计算完整地址','Beijing Function Compute endpoint');
+      $('pilotTokenLabel').textContent=L('43 位临时口令，请勿输入 API Key','43-character test passcode. Never enter an API key.');
+      $('pilotEnable').textContent=L('启用私测','Enable test');
+      $('pilotSkip').textContent=L('只用内置问答','Use built-in Q&A');
+      message.textContent=token.value=address.value='';
+      dialog.showModal();
+    }
+    dialog.addEventListener('close',()=>{token.value=address.value=''});
+    $('pilotClose').onclick=$('pilotSkip').onclick=()=>dialog.close();
+    $('pilotEnable').onclick=()=>{
+      const url=address.value.trim(),pass=token.value.trim();
+      token.value='';
+      if(!/^https:\/\/[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.cn-beijing\.fcapp\.run\/api\/ask$/.test(url)){
+        message.textContent=L('请核对北京函数 HTTPS 地址，末尾应为 /api/ask。','Use a Beijing FC HTTPS endpoint ending in /api/ask.');
+        address.focus();return;
+      }
+      if(!/^[a-zA-Z0-9_-]{43}$/.test(pass)||/^(?:sk|st)[-_]/i.test(pass)){
+        message.textContent=L('请输入有效的临时口令，不接受 API Key。','Enter the test passcode. API keys are not accepted.');
+        token.focus();return;
+      }
+      cancel({quiet:true});resetContext();
+      pilot={url,pass};
+      pilotTimer=setTimeout(()=>{cancel({quiet:true});disablePilot();setState('idle',L('私测已到期，已切回内置问答。','Test expired. Built-in Q&A is active.'))},3600000);
+      dialog.close();refresh();renderService();
+      setState('idle',L('已启用私测。请自由提问以验证云端连接。','Test enabled. Ask a free-form question to verify the connection.'));
+    };
+    pilotButton.onclick=()=>{
+      cancel({quiet:true});
+      if(!pilot)return openPilot();
+      disablePilot();setState('idle',L('已切回内置问答。','Built-in Q&A is active.'));
+    };
+    window.addEventListener('pagehide',()=>{token.value=address.value='';disablePilot()});
+    refresh();openPilot();
+  }
+  function refresh(){renderZones();const online=knowledgeEnabled();
+    if(pilotButton)pilotButton.textContent=pilot?L('断开私测','End test'):L('云端私测','Private test');
     $('voiceTag').classList.toggle('knowledge-on',online);
     $('voiceTag').textContent=online?L('AI 讲解 · 自由提问以文字发送至百炼','AI guide · Free-form questions sent as text to Bailian'):L('授权 AI 讲解','AI narration');
     const dict={navChat:L('语音问答','Ask DUCKO'),navStudio:L('音色体验','Voices'),navTour:L('导览演示','Tour demo'),chatTitle:L('UNNC FabLab 导览','UNNC FabLab tour'),sendQuestion:L('发送','Send'),talkStop:L('停止','Stop'),quickOverview:L('介绍宁诺','About UNNC'),quickRules:L('参观须知','Visit tips'),quickTour:L('开始导览','Start tour'),continuousText:L('连续对话','Keep talking'),clearChat:L('新对话','New chat'),tourTitle:L('跟我逛一逛','Explore with me'),tourBadge:L('导览演示','Demo'),tourPlay:L('播放本站讲解','Play this stop'),tourStop:L('停止讲解','Stop audio'),tourPrev:L('上一站','Previous'),tourEnd:L('结束参观','End tour'),tourWarning:L('当前为手动流程演示，不会控制机器人移动。','Manual demonstration. The robot does not move.'),asrTitle:L('语音识别','Speech recognition'),exportStats:L('导出本次测试统计','Export session stats'),helpTitle:L('如何开启语音问答','Enable voice questions'),chatHelp:L('语音使用说明','Voice setup')};Object.entries(dict).forEach(([id,t])=>$(id).textContent=t);$('questionInput').setAttribute('aria-label',L('提问或修改识别结果','Question or corrected transcript'));const local=useLocal(), browser=window.DuckoBrowserASR?.supported();
@@ -260,19 +320,31 @@
     const request=controller=new AbortController();
     const timer=setTimeout(()=>request.abort(),90000);
     try{
-      const response=await fetch('/api/ask',{
-        method:'POST',headers:{'Content-Type':'application/json'},signal:request.signal,
+      const target=pilot,headers={'Content-Type':'application/json'};
+      if(target){
+        headers['X-Ducko-Access']=target.pass;
+        headers.Authorization='Bearer '+target.pass;
+      }
+      const response=await fetch(target?.url||'/api/ask',{
+        method:'POST',headers,signal:request.signal,
+        ...(target?{mode:'cors',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'}:{}),
         body:JSON.stringify({question,language,previous_id:lastDynamic?.answerId})
       });
-      if(!response.ok)throw new Error('Knowledge service unavailable');
+      if(!response.ok)throw Object.assign(new Error('Knowledge service unavailable'),{status:response.status});
       const data=await response.json();
       if(data?.fallback===true)return find('unknown');
       if(typeof data?.answer!=='string'||!data.answer.trim())throw new Error('Empty answer');
-      // Citations are labels only. Accept audio exclusively from our local answer cache.
+      // Never follow URLs returned by the pilot. Only play its inline WAV.
       const sources=Array.isArray(data.sources)?data.sources
         .filter(s=>typeof s?.title==='string'&&s.title.trim())
         .slice(0,4).map(s=>({title:s.title.trim().slice(0,160)})):[];
-      const guide=typeof data.audio_url==='string'&&/^\/api\/audio\/[A-Za-z0-9_-]+\.wav$/.test(data.audio_url)?data.audio_url:'';
+      if(target&&!sources.length)throw new Error('Missing sources');
+      let guide='';
+      if(target){
+        const wav=data.audio_base64;
+        if(typeof wav==='string'&&wav.length>60&&wav.length<=4194304&&wav.length%4===0&&/^[A-Za-z0-9+/]+={0,2}$/.test(wav)&&/^RIFF[\s\S]{4}WAVE/.test(atob(wav.slice(0,16))))
+          guide='data:audio/wav;base64,'+wav;
+      }else if(typeof data.audio_url==='string'&&/^\/api\/audio\/[A-Za-z0-9_-]+\.wav$/.test(data.audio_url))guide=data.audio_url;
       return {
         id:'knowledge',answerId:typeof data.answer_id==='string'?data.answer_id:undefined,
         answer:{[language]:data.answer.trim()},sources,audio:{[language]:{guide}}
@@ -290,7 +362,7 @@
     const turn=sequence;
     setState('thinking');
     if(recordQuestion){$('questionInput').value=text;addTurn('user',text)}
-    const knowledge=service?.rag_available===true&&(source==='typed'||source==='voice');
+    const knowledge=knowledgeEnabled()&&(source==='typed'||source==='voice');
     const result=entryId?{action:'answer',id:entryId}:DuckoDialogueEngine.route(text,lang,{lastId,entries,knowledge});
     emit('question',{input:source,entryId:result.ask?'knowledge':result.id||result.action});
     if(result.action==='stop'){endAuto();setState('interrupted',L('已停止。','Stopped.'));return}
@@ -301,10 +373,19 @@
       setState('thinking',L('正在查询百炼知识库并准备语音…','Checking the knowledge base and preparing audio…'));
       try{
         entry=await askKnowledge(text,lang);
-      }catch{
+        if(turn===sequence&&pilot&&entry?.id==='knowledge')emit('pilot_answer');
+      }catch(error){
         if(turn!==sequence)return;
         emit('knowledge_unavailable');
-        addTurn('answer',L('知识库暂时无法连接，以下为本地回答。','The knowledge service is unavailable. Showing a local answer.'),null,'guide-note');
+        let note=L('知识库暂时无法连接，以下为本地回答。','The knowledge service is unavailable. Showing a local answer.');
+        if(pilot){
+          endAuto();
+          if(error.status===403){
+            disablePilot();
+            note=L('私测口令无效或已过期，已切回内置问答。','Invalid or expired passcode. Built-in Q&A is active.');
+          }else if(error.status===429)note=L('私测已限流，以下为本地回答。','Private test rate limit reached. Showing a local answer.');
+        }
+        addTurn('answer',note,null,'guide-note');
       }
       if(turn!==sequence)return;
     }
@@ -399,4 +480,6 @@
   $('tourStop').onclick=()=>cancel();$('tourNext').onclick=()=>{cancel({quiet:true});if(endedTour){point=0;endedTour=false}else if(point<points.length-1)point++;else endedTour=true;renderTour();setState('idle');emit('tour_step',{point:endedTour?'complete':points[point]})};$('tourPrev').onclick=()=>{cancel({quiet:true});point=Math.max(0,point-1);endedTour=false;renderTour();setState('idle')};$$('[data-point]').forEach(b=>b.onclick=()=>{cancel({quiet:true});point=Number(b.dataset.point);endedTour=false;renderTour();setState('idle')});$('tourPlay').onclick=()=>{const entry=find(points[point]);renderTour();answer(entry.title[lang],{entryId:entry.id,source:'tour'})};$('tourEnd').onclick=()=>answer(L('结束参观','End tour'));
   $('exportStats').onclick=()=>{const blob=new Blob([JSON.stringify({version:'0.2',created_at:new Date().toISOString(),contains_audio:false,contains_transcript:false,events},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ducko-session-stats.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
   $('refreshMics').onclick=async()=>{try{if(!navigator.mediaDevices?.enumerateDevices)throw new Error(L('此浏览器无法列出麦克风。','This browser cannot list microphones.'));const chosen=$('micDevice').value,devices=await navigator.mediaDevices.enumerateDevices();$('micDevice').replaceChildren(new Option(L('系统默认麦克风','System default'),'',true,false));devices.filter(d=>d.kind==='audioinput').forEach((d,i)=>$('micDevice').append(new Option(d.label||L('麦克风 ','Microphone ')+(i+1),d.deviceId)));if(Array.from($('micDevice').options).some(o=>o.value===chosen))$('micDevice').value=chosen;$('settingsMessage').textContent=L('选择设备后关闭设置，再点击说话测试。','Choose a device, close settings, then tap to speak.')}catch(e){$('settingsMessage').textContent=e.message}};$('micDevice').onchange=()=>cancel({quiet:true});$('settingsDialog').addEventListener('close',()=>$('lastQuestionAudio').pause());window.addEventListener('pagehide',()=>{if(lastQuestionURL)URL.revokeObjectURL(lastQuestionURL)});document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()});window.addEventListener('pagehide',()=>cancel());$('rate').addEventListener('input',renderZones);window.DuckoChat={refresh};clearChat();refresh();
+  window.DuckoChat.pilotActive=()=>!!pilot;
+  setupPilot();
 })();
