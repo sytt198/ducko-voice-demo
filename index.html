@@ -49,11 +49,11 @@
 <dialog id="voiceHelp"><div class="dialog-head"><h2 id="helpTitle">如何开启语音问答</h2><button class="icon-btn" id="closeHelp" aria-label="关闭">✕</button></div><p id="helpBody" class="dialog-help"></p><pre class="dialog-help"><code id="helpCommands"></code></pre><p class="data-note">模型只需安装一次。具体步骤见完整包内 README_ASR.md。</p></dialog>
 <audio id="player" preload="metadata"></audio>
 <template id="pilotTemplate">
-<dialog id="pilotDialog" aria-labelledby="pilotTitle">
-  <div class="dialog-head"><h2 id="pilotTitle">北京云端问答私测</h2><button class="icon-btn" id="pilotClose" type="button" aria-label="关闭">✕</button></div>
+<dialog id="pilotDialog" aria-labelledby="pilotTitle" aria-describedby="pilotNotice">
+  <div class="dialog-head"><h2 id="pilotTitle">北京云端问答私测</h2><div><button class="guide-start hidden" type="button" id="inviteLanguage">English</button><button class="icon-btn" id="pilotClose" type="button" aria-label="关闭">✕</button></div></div>
   <p class="desc" id="pilotNotice"></p>
-  <label class="settings-field"><span id="pilotAddressLabel"></span><input id="pilotAddress" type="url" placeholder="https://….cn-beijing.fcapp.run/api/ask" autocomplete="off" spellcheck="false"></label>
-  <label class="settings-field"><span id="pilotTokenLabel"></span><input id="pilotToken" type="password" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+  <label class="settings-field" id="pilotAddressField"><span id="pilotAddressLabel"></span><input id="pilotAddress" type="url" placeholder="https://….cn-beijing.fcapp.run/api/ask" autocomplete="off" spellcheck="false"></label>
+  <label class="settings-field"><span id="pilotTokenLabel"></span><input id="pilotToken" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="pilotMessage"></label>
   <p class="message" id="pilotMessage" role="status"></p>
   <div class="row"><button type="button" class="primary" id="pilotEnable"></button><button type="button" class="secondary" id="pilotSkip"></button></div>
 </dialog>
@@ -161,4 +161,4 @@ $('useCloneBtn').onclick=()=>{if(!service?.tts_available||!cloneReady)return;sto
 window.addEventListener('pagehide',()=>{stop();if(recording)finishRecord();if(referenceURL)URL.revokeObjectURL(referenceURL)});update();say(tr('intro'));checkService();
 </script>
 <script src="browser-asr.js?v=20261102-3"></script>
-<script src="interaction.js?v=20261218-pilot"></script></body></html>
+<script src="interaction.js?v=20261218-invite"></script></body></html>

@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const vm=require('node:vm');
 const fs=require('node:fs');
 const path=require('node:path');
+const {webcrypto,createHash}=require('node:crypto');
 const {route}=require('./dialogue-engine.js');
 const pages='https://sytt198.github.io/ducko-voice-demo/';
 const endpoint='https://ducko-fablab-pilot-demo.cn-beijing.fcapp.run/api/ask';
@@ -10,11 +11,12 @@ const pass='a'.repeat(43);
 const wav=Buffer.concat([Buffer.from('RIFF0000WAVE'),Buffer.alloc(48)]).toString('base64');
 const question='我想 3D 打印一个能弯折回弹的保护套，选哪种材料？';
 function create(url,{frame=false,service=null}={}){
-  const ids={},calls=[],listeners={},played=[];
+  const ids={},calls=[],listeners={},played=[],timers=new Map();
   function node(){
     const handlers={};
     return {value:'',textContent:'',dataset:{},children:[],options:[{},{},{}],
       classList:{toggle(){}},setAttribute(){},focus(){},before(el){ids[el.id]=el},
+      remove(){this.removed=true},click(){if(!this.disabled)return this.onclick?.()},
       addEventListener(name,fn){handlers[name]=fn},showModal(){this.open=true},
       close(){this.open=false;handlers.close?.()},append(...children){this.children.push(...children)},
       replaceChildren(...children){this.children=children}};
@@ -23,12 +25,14 @@ function create(url,{frame=false,service=null}={}){
   $('pilotTemplate').content={cloneNode:node};
   $('chatState').parentElement={style:{}};
   $('rate').value=$('volume').value='1';
-  const window={addEventListener(name,fn){(listeners[name]??=[]).push(fn)}};
+  const window={crypto:webcrypto,addEventListener(name,fn){(listeners[name]??=[]).push(fn)}};
   window.top=frame?{}:window;
+  const languages=['zh','en'].map(lang=>({...node(),dataset:{lang},onclick:()=>{ctx.lang=lang}}));
   const ctx={window,document:{createElement:node,addEventListener(){},body:node()},location:new URL(url),
-    $, $$:()=>[],service,lang:'zh',DuckoDialogueEngine:{route},stop(){},say(){},setupAudio(){},renderService(){},
+    $, $$:s=>s==='[data-lang]'?languages:[],service,lang:'zh',DuckoDialogueEngine:{route},stop(){},say(){},setupAudio(){},renderService(){},
     player:{...node(),async play(){played.push(this.src)}},activeClip:'',performance,AbortController,atob,
-    URLSearchParams,clearTimeout,clearInterval,setTimeout:()=>0,
+    URLSearchParams,TextEncoder,crypto:webcrypto,DOMException,clearInterval,
+    setTimeout(fn,ms){timers.set(fn,ms);return fn},clearTimeout(fn){timers.delete(fn)},
     async fetch(url,options){calls.push({url,options});return ctx.reply}};
   ctx.reply={ok:true,async json(){return {answer:'云端回答',answer_id:'a'.repeat(32),
     sources:[{title:'Fab Lab'}],audio_base64:wav,audio_url:'/api/audio/demo.wav'}}};
@@ -37,6 +41,12 @@ function create(url,{frame=false,service=null}={}){
     vm.runInContext(fs.readFileSync(path.join(__dirname,name),'utf8'),ctx);
   }
   return {ctx,$,calls,played,active:window.DuckoChat.pilotActive,
+    elapseHour(){for(const [fn,ms] of timers)if(ms<=3600000){timers.delete(fn);fn()}},
+    invite(code,enter=false){
+      $('pilotToken').value=code;
+      if(enter)return $('pilotToken').onkeydown({key:'Enter',preventDefault(){}});
+      return $('pilotEnable').click();
+    },
     hide:()=>listeners.pagehide.forEach(fn=>fn()),
     enable(address=endpoint,token=pass){
       $('pilotAddress').value=address;$('pilotToken').value=token;$('pilotEnable').onclick();
@@ -112,4 +122,85 @@ function create(url,{frame=false,service=null}={}){
     assert.equal(trial.active(),active);assert.match(trial.played[0],/\.mp3$/);
   }
   console.log('Private pilot gating, local fallback, request isolation, playback and expiry passed');
+  const invitation=pages+'?invite=1';
+  const inviteUrl='https://ducko-fab-pilot-gkolhcpfgr.cn-beijing.fcapp.run/api/ask';
+  const code='ABCD-EFGH-JKLM-NPQR-2345';
+  const derived=createHash('sha256').update('DUCKO-invite-v1:ABCDEFGHJKLMNPQR2345').digest('hex').slice(0,43);
+  const ok={ok:true,mode:'invite',ready:true};
+  const ready={ok:true,status:200,json:async()=>ok};
+  for(const [where,frame] of [[invitation,true],[pages+'other/?invite=1'],[invitation.replace('https','http')],['https://other.github.io/ducko-voice-demo/?invite=1']]){
+    const app=create(where,{frame});
+    assert(!app.$('pilotDialog').open);await app.ask();assert.equal(app.calls.length,0);
+  }
+  const guest=create(invitation+'&pilot=1&token='+code+'&address='+endpoint);
+  assert(guest.$('pilotDialog').open&&guest.$('pilotAddressField').removed);
+  assert(!guest.active());assert.equal(guest.calls.length,0);
+  assert.equal(guest.$('pilotToken').value,'');
+  guest.$('pilotAddress').value=endpoint;
+  guest.$('inviteLanguage').click();
+  assert.equal(guest.ctx.lang,'en');
+  assert.match(guest.$('pilotTitle').textContent,/Guest/);
+  for(const bad of ['','sk-'+code,'sk-'+code.replaceAll('-','').slice(2),pass,code.replace('A','0'),code.replace('B','I'),code.slice(1)]){
+    await guest.invite(bad);assert.equal(guest.calls.length,0);assert(!guest.active());
+    assert.equal(guest.$('pilotToken').value,'');
+  }
+  const answerReply=guest.ctx.reply;
+  guest.ctx.reply=ready;
+  await guest.invite(' abcd efgh-jklm\nNPQR 2345 ',true);
+  assert(guest.active());assert(!guest.$('pilotDialog').open);
+  assert.equal(guest.calls.length,1);
+  assert.deepEqual(JSON.parse(guest.calls[0].options.body),{action:'check_invite'});
+  assert.equal(guest.$('pilotToken').value,'');
+  guest.elapseHour();assert(guest.active());
+  guest.ctx.reply=answerReply;
+  await guest.ask('Which material is best for a cover that bends?');
+  assert.equal(guest.calls.length,2);
+  assert.equal(JSON.parse(guest.calls[1].options.body).language,'en');
+  assert.equal(guest.played[0],'data:audio/wav;base64,'+wav);
+  for(const {url,options} of guest.calls){
+    assert.equal(url,inviteUrl);assert.equal(options.method,'POST');
+    assert.equal(options.credentials,'omit');assert.equal(options.cache,'no-store');
+    assert.equal(options.redirect,'error');assert.equal(options.referrerPolicy,'no-referrer');
+    assert.equal(options.headers.Authorization,'Bearer '+derived);
+    assert.equal(options.headers['X-Ducko-Access'],derived);
+    assert(!JSON.stringify(options).includes(code.replaceAll('-','')));
+    assert(!options.body.includes(derived));
+  }
+  guest.$('pilotButton').click();assert(!guest.active());
+  await guest.ask();assert.equal(guest.calls.length,2);
+  const short=create(url);short.enable();short.elapseHour();assert(!short.active());
+  for(const [reply,pattern] of [
+    [{ok:false,status:403,json:async()=>({message:code})},/403/],
+    [{ok:false,status:429},/429/],
+    [{ok:false,status:502,json:async()=>({code:'qa_auth',details:derived})},/502/],
+    [{ok:true,json:async()=>({...ok,ready:false})},/未就绪/],
+    [{ok:true,json:async()=>({...ok,ready:'false'})},/JSON/],
+    [{ok:true,json:async()=>({...ok,mode:'pilot'})},/JSON/],
+    [{ok:true,json:async()=>wrapper(403,code)},/403/],
+    [new TypeError(derived),/网络/],
+  ]){
+    const app=create(invitation);
+    if(reply instanceof Error)app.ctx.fetch=async()=>{throw reply};
+    else app.ctx.reply=reply;
+    await app.invite(code);
+    assert(!app.active());assert(app.$('pilotDialog').open);
+    const message=app.$('pilotMessage').textContent;
+    assert.match(message,pattern);assert(!message.includes(code));assert(!message.includes(derived));
+    assert(!app.$('pilotEnable').disabled);assert.equal(app.$('pilotToken').value,'');
+  }
+  for(const close of [a=>a.$('pilotSkip').click(),a=>a.hide()]){
+    const app=create(invitation);
+    let release,started;
+    const start=new Promise(resolve=>started=resolve);
+    app.ctx.fetch=async(url,options)=>{started(options.signal);return new Promise(resolve=>release=resolve)};
+    const pending=app.invite(code);const signal=await start;
+    close(app);assert(signal.aborted);release(ready);await pending;
+    assert(!app.active());
+  }
+  const wrapperGuest=create(pages+'index.html?invite=1');
+  wrapperGuest.ctx.reply={ok:true,json:async()=>wrapper(200,JSON.stringify(ok))};
+  await wrapperGuest.invite(code.replaceAll('-',''));assert(wrapperGuest.active());
+  wrapperGuest.ctx.reply={ok:false,status:403};await wrapperGuest.ask();
+  assert(!wrapperGuest.active());
+  console.log('Guest access, token derivation, authentication, cancellation, session lifetime and sign-out passed');
 })().catch(error=>{console.error(error);process.exitCode=1});

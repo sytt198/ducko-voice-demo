@@ -233,7 +233,8 @@
     transcript.scrollTop=transcript.scrollHeight;
   }
   function clearChat(){cancel({quiet:true});resetContext();emptyTurns=0;$('questionInput').value='';$('transcript').replaceChildren();addTurn('answer',L('你好，我是诺丁鸭。点「听实验室简介」，或问我「这里能做三维打印吗？」','Hi, I’m Ducko. Play the lab intro or ask me, “Can I 3D print here?”'));setState('idle',L('新会话已开始。','New conversation.'));emit('session_reset')}
-  let pilot=null,pilotButton=null,pilotTimer=0;
+  const inviteEndpoint='https://ducko-fab-pilot-gkolhcpfgr.cn-beijing.fcapp.run/api/ask';
+  let pilot=null,pilotButton=null,pilotTimer=0,invited=false;
   const knowledgeEnabled=()=>service?.rag_available===true||!!pilot;
   function disablePilot(){
     clearTimeout(pilotTimer);
@@ -242,31 +243,125 @@
     refresh();
     renderService();
   }
+  async function inviteToken(code){
+    const data=new TextEncoder().encode('DUCKO-invite-v1:'+code);
+    const hash=await crypto.subtle.digest('SHA-256',data);
+    return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('').slice(0,43);
+  }
   function setupPilot(){
     if(location.origin!=='https://sytt198.github.io'||!['/ducko-voice-demo/','/ducko-voice-demo/index.html'].includes(location.pathname)||
-      window.top!==window||new URLSearchParams(location.search).get('pilot')!=='1')return;
+      window.top!==window)return;
+    const query=new URLSearchParams(location.search);
+    invited=query.get('invite')==='1';
+    if(!invited&&query.get('pilot')!=='1')return;
     document.body.append($('pilotTemplate').content.cloneNode(true));
     const dialog=$('pilotDialog'),address=$('pilotAddress'),token=$('pilotToken'),message=$('pilotMessage');
+    const enable=$('pilotEnable'),language=$('inviteLanguage');
     pilotButton=document.createElement('button');
     pilotButton.type='button';
     pilotButton.className='guide-start';
     pilotButton.id='pilotButton';
     $('chatState').before(pilotButton);
     $('chatState').parentElement.style.flexWrap='wrap';
-    function openPilot(){
-      $('pilotTitle').textContent=L('北京云端问答私测','Private Q&A test');
+    function labelDialog(){
       $('pilotClose').setAttribute('aria-label',L('关闭','Close'));
+      $('pilotSkip').textContent=L('只用内置问答','Use built-in Q&A');
+      if(invited){
+        $('pilotTitle').textContent=L('受邀访客问答','Guest Q&A');
+        language.textContent=L('English','中文');
+        $('pilotNotice').textContent=L(
+          '自由提问会以文字发送至阿里云百炼，由 AI 回答并合成语音，费用由项目方承担。请勿转发口令或输入个人信息。刷新后需重新输入口令。',
+          'Free-form questions go to Alibaba Cloud Model Studio as text for AI answers and speech. The host pays for usage. Keep the code private and avoid personal details. Enter the code again after a reload.');
+        $('pilotTokenLabel').textContent=L('20 位邀请口令，请勿输入 API Key','20-character invitation code. Never enter an API key.');
+        token.placeholder='XXXX-XXXX-XXXX-XXXX-XXXX';
+        enable.textContent=L('验证口令','Verify code');
+        return;
+      }
+      $('pilotTitle').textContent=L('北京云端问答私测','Private Q&A test');
       $('pilotNotice').textContent=L('请核对项目负责人提供的地址。启用后，自由提问文字会经该函数发给百炼，按量计费。口令仅本页有效，刷新即清除。','Verify the endpoint with the project owner. Free-form questions will go through this function to Bailian as text and may incur charges. Reloading clears the passcode.');
       $('pilotAddressLabel').textContent=L('北京函数计算完整地址','Beijing Function Compute endpoint');
       $('pilotTokenLabel').textContent=L('43 位临时口令，请勿输入 API Key','43-character test passcode. Never enter an API key.');
-      $('pilotEnable').textContent=L('启用私测','Enable test');
-      $('pilotSkip').textContent=L('只用内置问答','Use built-in Q&A');
+      enable.textContent=L('启用私测','Enable test');
+    }
+    function openPilot(){
+      labelDialog();
+      message.classList.toggle('error',false);
       message.textContent=token.value=address.value='';
       dialog.showModal();
+      (invited?token:address).focus();
     }
-    dialog.addEventListener('close',()=>{token.value=address.value=''});
-    $('pilotClose').onclick=$('pilotSkip').onclick=()=>dialog.close();
-    $('pilotEnable').onclick=()=>{
+    let checking=null;
+    function finishCheck(){
+      checking?.abort();
+      checking=null;
+      token.disabled=enable.disabled=language.disabled=false;
+    }
+    function dismiss(){
+      finishCheck();
+      token.value=address.value='';
+    }
+    function showError(text){
+      message.textContent=text;
+      message.classList.toggle('error',true);
+      token.focus();
+    }
+    async function verifyInvite(){
+      if(checking||!dialog.open)return;
+      const raw=token.value.trim(),code=raw.replace(/[\s-]/g,'').toUpperCase();
+      token.value='';
+      if(/^(sk|st)[-_]/i.test(raw)||!/^[a-zA-Z2-9\s-]+$/.test(raw)||!/^[A-HJ-NP-Z2-9]{20}$/.test(code)){
+        showError(L('请检查邀请口令，共 20 位字母和数字。','Check the invitation code. It contains 20 letters and digits.'));
+        return;
+      }
+      if(!window.crypto?.subtle){
+        showError(L('当前浏览器无法验证口令，请使用新版浏览器。','Use an up-to-date browser to verify this code.'));
+        return;
+      }
+      token.disabled=enable.disabled=language.disabled=true;
+      message.classList.toggle('error',false);
+      message.textContent=L('正在验证口令…','Checking code…');
+      const request=checking=new AbortController();
+      const timer=setTimeout(()=>request.abort(),20000);
+      try{
+        // Only the derived token goes to the fixed project endpoint. Never store it.
+        const target={url:inviteEndpoint,pass:await inviteToken(code)};
+        if(checking!==request||!dialog.open)return;
+        const data=await postKnowledge(target,{action:'check_invite'},request.signal);
+        if(checking!==request||!dialog.open)return;
+        if(request.signal.aborted)throw new DOMException('','AbortError');
+        if(data?.ok!==true||data.mode!=='invite'||typeof data.ready!=='boolean')throw new SyntaxError();
+        if(!data.ready)throw Object.assign(new Error(),{code:'qa_config'});
+        cancel({quiet:true});resetContext();
+        pilot=target;
+        dialog.close();refresh();renderService();
+        setState('idle',L('口令验证通过。可以自由提问。','Code verified. Ask a question.'));
+      }catch(error){
+        if(checking!==request||!dialog.open)return;
+        finishCheck();
+        showError(cloudFailure(error));
+      }finally{
+        clearTimeout(timer);
+        if(checking===request)finishCheck();
+      }
+    }
+    dialog.addEventListener('close',dismiss);
+    $('pilotClose').onclick=$('pilotSkip').onclick=()=>{dismiss();dialog.close()};
+    if(invited){
+      $('pilotAddressField').remove();
+      language.classList.toggle('hidden',false);
+      language.onclick=()=>{
+        if(checking)return;
+        $$('[data-lang]').find(b=>b.dataset.lang!==lang)?.click();
+        message.textContent='';
+        labelDialog();
+        token.focus();
+      };
+    }
+    token.onkeydown=e=>{
+      if(e.key==='Enter'&&!e.isComposing){e.preventDefault();return enable.click()}
+    };
+    enable.onclick=()=>{
+      if(invited)return verifyInvite();
       const url=address.value.trim(),pass=token.value.trim();
       token.value='';
       if(!/^https:\/\/[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.cn-beijing\.fcapp\.run\/api\/ask$/.test(url)){
@@ -288,11 +383,13 @@
       if(!pilot)return openPilot();
       disablePilot();setState('idle',L('已切回内置问答。','Built-in Q&A is active.'));
     };
-    window.addEventListener('pagehide',()=>{token.value=address.value='';disablePilot()});
+    window.addEventListener('pagehide',()=>{dismiss();disablePilot()});
     refresh();openPilot();
   }
   function refresh(){renderZones();const online=knowledgeEnabled();
-    if(pilotButton)pilotButton.textContent=pilot?L('断开私测','End test'):L('云端私测','Private test');
+    if(pilotButton)pilotButton.textContent=invited
+      ?(pilot?L('退出云端问答','Sign out'):L('输入口令','Guest access'))
+      :(pilot?L('断开私测','End test'):L('云端私测','Private test'));
     $('voiceTag').classList.toggle('knowledge-on',online);
     $('voiceTag').textContent=online?L('AI 讲解 · 自由提问以文字发送至百炼','AI guide · Free-form questions sent as text to Bailian'):L('授权 AI 讲解','AI narration');
     const dict={navChat:L('语音问答','Ask DUCKO'),navStudio:L('音色体验','Voices'),navTour:L('导览演示','Tour demo'),chatTitle:L('UNNC FabLab 导览','UNNC FabLab tour'),sendQuestion:L('发送','Send'),talkStop:L('停止','Stop'),quickOverview:L('介绍宁诺','About UNNC'),quickRules:L('参观须知','Visit tips'),quickTour:L('开始导览','Start tour'),continuousText:L('连续对话','Keep talking'),clearChat:L('新对话','New chat'),tourTitle:L('跟我逛一逛','Explore with me'),tourBadge:L('导览演示','Demo'),tourPlay:L('播放本站讲解','Play this stop'),tourStop:L('停止讲解','Stop audio'),tourPrev:L('上一站','Previous'),tourEnd:L('结束参观','End tour'),tourWarning:L('当前为手动流程演示，不会控制机器人移动。','Manual demonstration. The robot does not move.'),asrTitle:L('语音识别','Speech recognition'),exportStats:L('导出本次测试统计','Export session stats'),helpTitle:L('如何开启语音问答','Enable voice questions'),chatHelp:L('语音使用说明','Voice setup')};Object.entries(dict).forEach(([id,t])=>$(id).textContent=t);$('questionInput').setAttribute('aria-label',L('提问或修改识别结果','Question or corrected transcript'));const local=useLocal(), browser=window.DuckoBrowserASR?.supported();
@@ -316,41 +413,57 @@
   }
   let lastDynamic=null;
   function resetContext(){lastId='';lastDynamic=null;}
-  function pilotFailure(error){
+  function cloudFailure(error){
     // Only display fixed labels and verified status codes, never raw error text or response bodies.
     const status=error.status;
-    if(status===403)return L('HTTP 403，访问被拒绝，请检查口令和有效期。已切回内置问答。','HTTP 403. Access denied. Check the passcode and expiry. Built-in Q&A is active.');
-    let reason=L('网络或跨域请求失败','Network or cross-origin request failed');
-    if(status===429)reason=L('HTTP 429，私测已限流','HTTP 429. Private test rate limit reached');
-    else if(Number.isInteger(status)&&status>=100&&status<=599)reason='HTTP '+status;
-    else if(error.name==='AbortError'||error.name==='TimeoutError')reason=L('请求超时','Request timed out');
-    else if(error.code==='no_sources')reason=L('云端未提供可核验的来源','No verifiable cloud sources');
-    else if(error.name==='SyntaxError')reason=L('云端 JSON 格式无效或内容不完整','Invalid or incomplete cloud JSON');
+    const http=Number.isInteger(status)&&status>=100&&status<=599?'HTTP '+status:'';
+    if(status===403||status===401)return http+L('，请核对口令或向项目方索取新口令','. Check the code or request a new one from the host');
+    if(status===429)return http+L('，问答繁忙，请稍后再试','. Too many requests. Try again later');
+    if(error.code==='qa_config'||error.code==='qa_auth')return (http?http+' · ':'')+
+      L('云端问答尚未就绪，请联系项目方','Cloud Q&A is not ready. Contact the host');
+    if(error.code==='qa_timeout'||status===504)return (http?http+' · ':'')+L('云端请求超时','Cloud request timed out');
+    if(error.code==='qa_invalid_response'||error.name==='SyntaxError')return (http?http+' · ':'')+
+      L('云端 JSON 格式无效或内容不完整','Invalid or incomplete cloud JSON');
+    if(http)return http+L('，云端暂不可用，请稍后再试','. Cloud Q&A is unavailable. Try again later');
+    if(error.name==='AbortError'||error.name==='TimeoutError')return L('请求超时','Request timed out');
+    if(error.code==='no_sources')return L('云端未提供可核验的来源','No verifiable cloud sources');
+    return L('网络或跨域请求失败','Network or cross-origin request failed');
+  }
+  function pilotFailure(error){
+    const reason=cloudFailure(error);
+    if(error.status===403||error.status===401)return L(reason+'。已切回内置问答。',reason+'. Built-in Q&A is active.');
     return L(reason+'。以下为本地回答。',reason+'. Showing a local answer.');
+  }
+  async function postKnowledge(target,payload,signal){
+    const headers={'Content-Type':'application/json'};
+    if(target){
+      headers['X-Ducko-Access']=target.pass;
+      headers.Authorization='Bearer '+target.pass;
+    }
+    const response=await fetch(target?.url||'/api/ask',{
+      method:'POST',headers,signal,
+      ...(target?{mode:'cors',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'}:{}),
+      body:JSON.stringify(payload)
+    });
+    let data;
+    try{data=await response.json()}catch(error){if(response.ok)throw error}
+    let status=response.status;
+    if(response.ok&&target&&data&&typeof data==='object'&&'statusCode' in data){
+      const {statusCode,body,isBase64Encoded}=data;
+      if(!Number.isInteger(statusCode)||statusCode<100||statusCode>599)throw new SyntaxError();
+      status=statusCode;
+      if(typeof body!=='string'||isBase64Encoded!==false)throw new SyntaxError();
+      try{data=JSON.parse(body)}catch(error){if(status>=200&&status<300)throw error;data=null}
+    }
+    if(!response.ok||status<200||status>=300)throw Object.assign(new Error(),{status,code:data?.code});
+    return data;
   }
   async function askKnowledge(question,language){
     const request=controller=new AbortController();
     const timer=setTimeout(()=>request.abort(),90000);
     try{
-      const target=pilot,headers={'Content-Type':'application/json'};
-      if(target){
-        headers['X-Ducko-Access']=target.pass;
-        headers.Authorization='Bearer '+target.pass;
-      }
-      const response=await fetch(target?.url||'/api/ask',{
-        method:'POST',headers,signal:request.signal,
-        ...(target?{mode:'cors',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'}:{}),
-        body:JSON.stringify({question,language,previous_id:lastDynamic?.answerId})
-      });
-      if(!response.ok)throw Object.assign(new Error('Knowledge service unavailable'),{status:response.status});
-      let data=await response.json();
-      if(target&&data&&typeof data==='object'&&'statusCode' in data){
-        const {statusCode,body,isBase64Encoded}=data;
-        if(!Number.isInteger(statusCode)||statusCode<100||statusCode>599)throw new SyntaxError();
-        if(statusCode<200||statusCode>=300)throw Object.assign(new Error(),{status:statusCode});
-        if(typeof body!=='string'||isBase64Encoded!==false)throw new SyntaxError();
-        data=JSON.parse(body);
-      }
+      const target=pilot;
+      const data=await postKnowledge(target,{question,language,previous_id:lastDynamic?.answerId},request.signal);
       if(data?.fallback===true)return find('unknown');
       if(typeof data?.answer!=='string'||!data.answer.trim())throw new SyntaxError();
       // Never follow URLs returned by the pilot. Only play its inline WAV.
@@ -403,7 +516,7 @@
         if(pilot){
           endAuto();
           if(error.code==='no_sources')entry=find('unknown');
-          if(error.status===403)disablePilot();
+          if(error.status===403||error.status===401)disablePilot();
           note=pilotFailure(error);
         }
         addTurn('answer',note,null,'guide-note');
