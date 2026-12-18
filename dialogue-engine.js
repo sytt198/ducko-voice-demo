@@ -26,7 +26,7 @@
   const cmfSituations = [
     ['cmf_screen_vs_sample', /屏幕|显示器|电脑上|手机上|电子稿|screen|monitor|display|digitalmockup/,
       /颜色|色号|色差|色卡|色样|偏色|变色|实物|样板|潘通|colou?r|hue|shade|swatch|pantone|physicalsample/],
-    ['cmf_lighting_metamerism', /换了?一?盏?灯|灯光|日光|阳光|自然光|光线|光源|暖光|冷光|灯下|白光|室内.*室外|daylight|sunlight|lighting|(?:under|different|another|warm|cool|change.*)light|lamp|sunshine|indoors.*outside/,
+    ['cmf_lighting_metamerism', /换了?一?盏?灯|灯光|日光|阳光|自然光|光线|光源|暖光|冷光|灯下|白光|室内.*室外|daylight|sunlight|lighting|(?:under(?:a|the|one|asecond)?|inone|different|another|warm|cool|change.*)light|lamp|sunshine|indoors.*outside/,
       /颜色|色差|色样|同色|变色|色偏|偏色|(?:样品|样板|色卡).*(?:变|不同|不一样|对不上)|colou?r|shade|swatch|match|samples?.*(?:differ|change)/],
     ['cmf_abs_vs_tpu', /保护套|护套|手机壳|保护壳|外壳|软壳|软套|塑料|打印材料|3d打印|三维打印|3dprint|tpu|abs|case|cover|sleeve|shell|plastic|filament/,
       /软|弯折|弯曲|可弯|回弹|弹性|柔韧|柔性|能折|flexib|soft(?!ware)|bend|spring.?back|bounce.?back|elastic|pliable/],
