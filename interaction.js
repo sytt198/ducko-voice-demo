@@ -316,6 +316,18 @@
   }
   let lastDynamic=null;
   function resetContext(){lastId='';lastDynamic=null;}
+  function pilotFailure(error){
+    // Only display fixed labels and verified status codes, never raw error text or response bodies.
+    const status=error.status;
+    if(status===403)return L('HTTP 403，访问被拒绝，请检查口令和有效期。已切回内置问答。','HTTP 403. Access denied. Check the passcode and expiry. Built-in Q&A is active.');
+    let reason=L('网络或跨域请求失败','Network or cross-origin request failed');
+    if(status===429)reason=L('HTTP 429，私测已限流','HTTP 429. Private test rate limit reached');
+    else if(Number.isInteger(status)&&status>=100&&status<=599)reason='HTTP '+status;
+    else if(error.name==='AbortError'||error.name==='TimeoutError')reason=L('请求超时','Request timed out');
+    else if(error.code==='no_sources')reason=L('云端未提供可核验的来源','No verifiable cloud sources');
+    else if(error.name==='SyntaxError')reason=L('云端 JSON 格式无效或内容不完整','Invalid or incomplete cloud JSON');
+    return L(reason+'。以下为本地回答。',reason+'. Showing a local answer.');
+  }
   async function askKnowledge(question,language){
     const request=controller=new AbortController();
     const timer=setTimeout(()=>request.abort(),90000);
@@ -331,14 +343,21 @@
         body:JSON.stringify({question,language,previous_id:lastDynamic?.answerId})
       });
       if(!response.ok)throw Object.assign(new Error('Knowledge service unavailable'),{status:response.status});
-      const data=await response.json();
+      let data=await response.json();
+      if(target&&data&&typeof data==='object'&&'statusCode' in data){
+        const {statusCode,body,isBase64Encoded}=data;
+        if(!Number.isInteger(statusCode)||statusCode<100||statusCode>599)throw new SyntaxError();
+        if(statusCode<200||statusCode>=300)throw Object.assign(new Error(),{status:statusCode});
+        if(typeof body!=='string'||isBase64Encoded!==false)throw new SyntaxError();
+        data=JSON.parse(body);
+      }
       if(data?.fallback===true)return find('unknown');
-      if(typeof data?.answer!=='string'||!data.answer.trim())throw new Error('Empty answer');
+      if(typeof data?.answer!=='string'||!data.answer.trim())throw new SyntaxError();
       // Never follow URLs returned by the pilot. Only play its inline WAV.
       const sources=Array.isArray(data.sources)?data.sources
         .filter(s=>typeof s?.title==='string'&&s.title.trim())
         .slice(0,4).map(s=>({title:s.title.trim().slice(0,160)})):[];
-      if(target&&!sources.length)throw new Error('Missing sources');
+      if(target&&!sources.length)throw Object.assign(new Error(),{code:'no_sources'});
       let guide='';
       if(target){
         const wav=data.audio_base64;
@@ -373,17 +392,19 @@
       setState('thinking',L('正在查询百炼知识库并准备语音…','Checking the knowledge base and preparing audio…'));
       try{
         entry=await askKnowledge(text,lang);
-        if(turn===sequence&&pilot&&entry?.id==='knowledge')emit('pilot_answer');
+        if(turn===sequence&&pilot){
+          if(entry?.id==='knowledge')emit('pilot_answer');
+          else if(entry?.id==='unknown')addTurn('answer',pilotFailure({code:'no_sources'}),null,'guide-note');
+        }
       }catch(error){
         if(turn!==sequence)return;
         emit('knowledge_unavailable');
         let note=L('知识库暂时无法连接，以下为本地回答。','The knowledge service is unavailable. Showing a local answer.');
         if(pilot){
           endAuto();
-          if(error.status===403){
-            disablePilot();
-            note=L('私测口令无效或已过期，已切回内置问答。','Invalid or expired passcode. Built-in Q&A is active.');
-          }else if(error.status===429)note=L('私测已限流，以下为本地回答。','Private test rate limit reached. Showing a local answer.');
+          if(error.code==='no_sources')entry=find('unknown');
+          if(error.status===403)disablePilot();
+          note=pilotFailure(error);
         }
         addTurn('answer',note,null,'guide-note');
       }

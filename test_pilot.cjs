@@ -85,5 +85,31 @@ function create(url,{frame=false,service=null}={}){
   await english.ask('Which material is best for a cover that bends?');
   assert.equal(JSON.parse(english.calls[0].options.body).language,'en');assert.equal(english.played.length,0);
   english.hide();assert(!english.active());
+  const wrapper=(statusCode,body)=>({statusCode,body,isBase64Encoded:false});
+  const fc=create(url);fc.enable();
+  const valid=JSON.stringify(await fc.ctx.reply.json());
+  fc.ctx.reply={ok:true,json:async()=>wrapper(200,valid)};
+  await fc.ask();assert.equal(fc.played[0],'data:audio/wav;base64,'+wav);
+  for(const [reply,pattern,active=true] of [
+    [{ok:false,status:502},/HTTP 502/],
+    [{ok:false,status:429},/HTTP 429/],
+    [{ok:true,json:()=>wrapper(403,pass)},/HTTP 403/,false],
+    [{ok:true,json:()=>wrapper(200,pass)},/JSON/],
+    [{ok:true,json:()=>({...wrapper(200,valid),isBase64Encoded:true})},/JSON/],
+    [{ok:true,json:()=>wrapper(pass,valid)},/JSON/],
+    [{ok:true,json:()=>wrapper(200,JSON.stringify({answer:pass,sources:[]}))},/来源/],
+    [{ok:true,json:()=>({fallback:true})},/来源/],
+    [{ok:true,json(){throw new SyntaxError(pass)}},/JSON/],
+    [new TypeError(pass),/网络/],
+    [Object.assign(new Error(pass),{name:'AbortError'}),/请求超时/]
+  ]){
+    const trial=create(url);trial.enable();
+    if(reply instanceof Error)trial.ctx.fetch=async()=>{throw reply};
+    else trial.ctx.reply=reply;
+    await trial.ask();
+    const note=trial.$('transcript').children.at(-2).children[1].textContent;
+    assert.match(note,pattern);assert(!note.includes(pass));
+    assert.equal(trial.active(),active);assert.match(trial.played[0],/\.mp3$/);
+  }
   console.log('Private pilot gating, local fallback, request isolation, playback and expiry passed');
 })().catch(error=>{console.error(error);process.exitCode=1});
