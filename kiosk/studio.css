@@ -1,0 +1,63 @@
+.voiceWorkshop{
+  --label:clamp(16px,2.08vw,40px);
+  --space:clamp(8px,min(1.45vw,2.35vh),26px);
+  display:flex;min-height:0;flex:1;flex-direction:column;gap:var(--space);
+}
+.voiceWorkshop .vsTop,.voiceWorkshop .vsTimeline,.voiceWorkshop .vsConsent{
+  display:flex;align-items:center;gap:var(--space);justify-content:space-between;
+}
+.voiceWorkshop h1{font-size:clamp(23px,3.3vw,56px);line-height:1.17;letter-spacing:-.025em;font-weight:800}
+.voiceWorkshop small,.voiceWorkshop .vsConsent,.voiceWorkshop .vsHint,.voiceWorkshop .vsClock{
+  font-size:clamp(16px,1.95vw,38px);line-height:1.36;font-weight:600;color:var(--muted);
+}
+.voiceWorkshop button{padding:.35em .45em;font-size:var(--label);min-height:max(var(--touch),10.6dvh)}
+.voiceWorkshop .vsTop button{min-height:var(--touch);padding-inline:.8em}
+.voiceWorkshop .vsTop small{text-align:right;max-width:65%}
+.vsVoices,.vsActions{display:grid;gap:var(--space);flex:none}
+.vsVoices{grid-template-columns:repeat(4,minmax(0,1fr))}
+.vsVoices button{min-height:max(var(--touch),12.2dvh);font-size:clamp(17px,2.28vw,50px);gap:.35em}
+.vsVoices:lang(en) button{font-size:clamp(16px,2vw,38px)}
+.vsActions{grid-template-columns:1fr .92fr 1.18fr 1.48fr}
+.vsActions.vsPair,.vsActions.vsWorking{grid-template-columns:repeat(2,1fr)}
+.vsActions.vsWorking button:only-child{grid-column:1/-1}
+.vsActions button svg{height:1.17em;width:1.17em}
+.voiceWorkshop .vsPaper{
+  flex:1;display:flex;flex-direction:column;justify-content:center;gap:var(--space);
+  border-radius:var(--radius);box-shadow:var(--shadow);background:var(--paper);
+  min-height:0;padding:min(1.7vw,2.2dvh) 2.2vw;overflow:auto;overscroll-behavior:contain;
+}
+.vsCopy,.vsScript{
+  min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  font-weight:650;font-size:clamp(19px,2.45vw,52px);line-height:1.43;
+  text-wrap:pretty;scrollbar-gutter:stable;color:var(--dark);
+}
+.vsScript{font-size:clamp(19px,2.6vw,52px)}
+.vsCopy:lang(en),.vsScript:lang(en){font-size:clamp(17px,2.25vw,44px);line-height:1.35}
+.vsPaper:has(.vsCopy){justify-content:space-between}
+.vsCopy{margin-block:auto}
+.vsSeek{flex:1;min-width:0;width:100%;height:max(var(--touch),6.5dvh);accent-color:var(--navy);cursor:pointer;touch-action:pan-y;margin:0}
+.vsClock,.vsTimer{font-variant-numeric:tabular-nums;white-space:nowrap}
+.vsTimer{color:var(--navy);border-bottom:4px solid var(--orange)}
+.voiceWorkshop .vsConsent{justify-content:flex-start;min-height:var(--touch);cursor:pointer;padding-inline:.32em;line-height:1.25;color:var(--dark)}
+.vsConsent input{width:1.5em;height:1.5em;accent-color:var(--navy);margin:0;flex:none}
+.vsSpec{font-weight:800;color:var(--navy);font-size:clamp(21px,2.9vw,52px)}
+.vsLevel{height:1.5vh;min-height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.vsLevel i{display:block;width:0;height:100%;border-radius:inherit;background:var(--orange);transition:width .1s linear}
+@media (max-width:760px),(max-height:430px){
+  .voiceWorkshop{--space:8px}
+  .voiceWorkshop .vsPaper{padding-block:9px}
+  .voiceWorkshop .vsTop button{padding-inline:.56em}
+  .vsScript:lang(en),.vsCopy:lang(en){font-size:17px;line-height:1.3}
+  .vsVoices:lang(en) svg{display:none}
+}
+@media (orientation:portrait){
+  .voiceWorkshop .vsTop small{max-width:54%;font-size:15px}
+  .voiceWorkshop .vsTop h1{font-size:20px}
+  .voiceWorkshop button{min-height:var(--touch)}
+  .voiceWorkshop .vsTop button{font-size:15px}
+  .vsVoices,.vsActions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vsVoices button{min-height:max(var(--touch),7dvh)}
+  .vsCopy,.vsCopy:lang(en),.vsScript,.vsScript:lang(en){font-size:20px}
+  .voiceWorkshop .vsSpec{font-size:18px}
+  .voiceWorkshop .vsPaper{padding:14px}
+}

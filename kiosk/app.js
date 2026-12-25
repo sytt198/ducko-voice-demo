@@ -1,0 +1,588 @@
+'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+  const entries = window.DUCKO_DIALOGUE.entries;
+  const lookup = new Map(entries.map(x=>[x.id,x]));
+  const mic = window.KioskMic;
+  const Guide=window.KioskGuide,studio=window.KioskStudio;
+  const prefs={volume:.9,rate:1,deviceId:''};
+  const paths = {
+    back:'<path d="M20 12H4m7-7-7 7 7 7"/>',
+    menu:'<path d="M3 5h18M3 12h18M3 19h18"/>',
+    wave:'<path stroke-width="2.3" d="M2 10v4m4-8v12m4-16v20m4-15v10m4-13v16m4-10v4"/>',
+    campus:'<path d="m2 9 10-6 10 6M4 10h16M6 11v7m6-7v7m6-7v7M3 21h18"/>',
+    map:'<path d="m2 5 6-2 8 3 6-2v15l-6 2-8-3-6 2zM8 4v14m8-11v14"/>',
+    gear:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>',
+    globe:'<circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12h20M4 6.2Q12 8 20 6.2M4 17.8q8-1.8 16 0"/>',
+    expand:'<path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>',
+    collapse:'<path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/>',
+    speaker:'<path d="M2 10q0-2 2-2h2.4l4.8-4A1.1 1.1 0 0 1 13 5v14a1.1 1.1 0 0 1-1.8 1l-4.8-4H4q-2 0-2-2ZM16 9q2.7 3 0 6m2.5-9q5.3 6 0 12M21 3.5q7.5 8.5 0 17" transform="translate(.1 .9) scale(.91)"/>',
+    mic:'<rect x="7.4" y="2" width="9.2" height="13.6" rx="4.6"/><path d="M4.5 11.3a7.5 7.5 0 0 0 15 0M12 19v3m-3.3 0h6.6"/>',
+    layers:'<path d="M2.7 7a.7.7 0 0 1 0-1.3l8.4-4a2.2 2.2 0 0 1 1.8 0l8.4 4a.7.7 0 0 1 0 1.3l-8.4 4.3q-.9.4-1.8 0ZM2.4 11.5l8.7 4.5q.9.5 1.8 0l8.7-4.5M2.4 16.6l8.7 4.5q.9.5 1.8 0l8.7-4.5"/>',
+    next:'<path d="m9 5 7 7-7 7"/>', close:'<path d="m5 5 14 14M5 19 19 5"/>',
+    home:'<path d="M2 11 12 2l10 9m-17-1v11h5v-7h4v7h5V10"/>',
+    play:'<path fill="currentColor" d="m6 4 13 8-13 8z"/>',
+    pause:'<path stroke-width="4.5" d="M7.5 5v14m9-14v14"/>',
+    stop:'<rect x="4.5" y="4.5" width="15" height="15" rx="2" fill="currentColor"/>',
+    again:'<path d="M4 10a8.5 8.5 0 1 1 1.6 7M4 4v6h6"/>',
+    chat:'<path d="M8 19l-5 3V8q0-5 5-5h8q5 0 5 5v6q0 5-5 5Z"/><path d="M8 9h8M8 13h5"/>',
+    text:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7.5 8h9m-9 4h9m-9 4h6"/>',
+    type:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8"/>',
+    check:'<path d="m3 13 6 6L21 5"/>'
+  };
+  const icon = name=>name?'<svg viewBox="0 0 24 24" aria-hidden="true">'+paths[name]+'</svg>':'';
+  const button = (action,i,label,cls='')=>'<button data-action="'+action+'" class="'+cls+'">'+icon(i)+label+'</button>';
+  const modal=$('modal'), view=$('view');
+  let lang='zh', page='home', last='', group=0, recording='', audio=null, idle, generation=0, toastTimer;
+  let autoUntil=0,autoTimer=0,relisten=0,lastQuestion='',lastClip='',zone=-1,topic=-1,tour=-1;
+  let history=[],metrics=[];
+  const trail=[];
+  // Store destinations only. Resuming a screen must not reopen a mic or start a recording.
+  function remember(viaMenu=false){
+    if(page==='listen'||page==='retry')return;
+    trail.push({page,zone,topic,group,tour,last,lastQuestion,viaMenu});
+    if(trail.length>22)trail.shift();
+  }
+  function goBack(){
+    if(page==='studio'&&studio.back())return;
+    if(!checkLeave())return;
+    const previous=trail.pop();
+    if(!previous)return home();
+    endAuto();
+    ({zone,topic,group,tour,last,lastQuestion}=previous);
+    switch(previous.page){
+      case 'welcome':welcome(false);break;
+      case 'guide':case 'zone':showZones(zone,topic);break;
+      case 'ask':questions();break;
+      case 'player':player(last,prefs.rate,{question:lastQuestion,station:tour,autoplay:false});group=previous.group;break;
+      default:home();
+    }
+    if(previous.viaMenu)menu();
+  }
+  const sessionEvent=(name,id='')=>{metrics.push({name,id,t:Math.round(performance.now())});if(metrics.length>300)metrics.shift()};
+  const L=(cn,en)=>lang==='zh'?cn:en;
+  const groups=[
+    [
+      ['fabrication_tech','这里能做什么？','What can I make here?'],
+      ['research','实验室研究哪些方向？','What does the lab research?'],
+      ['visit_rules','参观时要注意什么？','What should I know before visiting?']
+    ],[
+      ['cmf_definition','CMF 是什么意思？','What does CMF stand for?'],
+      ['cmf_lighting_metamerism','为什么换盏灯，颜色就不一样了？','Why do colours change under different lights?'],
+      ['cmf_abs_vs_tpu','做柔软的保护套，选 ABS 还是 TPU？','ABS or TPU for a flexible case?']
+    ],[
+      ['cmf_material_categories','墙上的材料分几类？','How are the materials grouped?'],
+      ['cmf_fabrication_methods','展板上有哪些制造工艺？','Which processes are on the wall?'],
+      ['cmf_print_layer_lines','3D 打印件为什么有层纹？','Why do 3D prints have layer lines?']
+    ],[
+      ['cmf_matte_vs_gloss','哑光和亮光有什么不同？','How do matte and gloss differ?'],
+      ['cmf_screen_vs_sample','为什么屏幕和实物有色差？','Why do screen and sample colours differ?'],
+      ['cmf_physical_sample_comparison','怎样比较两种表面纹理？','How do I compare two textures?']
+    ],[
+      ['overview','可以介绍一下宁诺吗？','Can you tell me about UNNC?'],
+      ['location','校园在哪里？','Where is the campus?'],
+      ['abilities','诺丁鸭会做什么？','What can DUCKO do?']
+    ]
+  ];
+  function toast(s) {
+    clearTimeout(toastTimer);
+    $('notice').textContent=s; $('notice').hidden=false;
+    toastTimer=setTimeout(()=>$('notice').hidden=true,3700);
+  }
+  function resetIdle() {
+    clearTimeout(idle);
+    if(page==='home'&&lang==='zh'&&!modal.open) return;
+    idle=setTimeout(()=>{
+      if((audio&&!audio.paused&&!audio.ended)||recording==='loading'||(page==='studio'&&studio.busy())) return resetIdle();
+      lang='zh'; home();
+    },60000);
+  }
+  function cleanup(){
+    generation++;clearTimeout(relisten);testController?.abort();testController=null;
+    if(page==='studio')studio.close();
+    mic?.cancel();recording='';
+    if(audio) {const a=audio;audio=null;a.pause();a.removeAttribute('src');a.load()}
+    if(modal.open) modal.close();
+    $('notice').hidden=true;
+  }
+  function expandLabel(){
+    const b=$('expand'),on=!!document.fullscreenElement;
+    b.innerHTML=icon(on?'collapse':'expand');
+    b.setAttribute('aria-label',on?L('退出全屏','Exit full screen'):L('全屏','Full screen'));
+    b.hidden=!document.fullscreenEnabled;
+  }
+  function render(target,html){
+    page=target;
+    document.documentElement.lang=L('zh-CN','en');
+    $('stage').dataset.page=page;
+    $('wordmark').hidden=page!=='home';
+    $('back').hidden=$('menu').hidden=page==='home';
+    $('back').innerHTML=icon('back')+'<span>'+L('返回','Back')+'</span>';
+    $('back').setAttribute('aria-label',L('返回','Back'));
+    $('home').hidden=page==='home';
+    $('home').innerHTML=icon('home')+'<span>'+L('首页','Home')+'</span>';
+    $('home').setAttribute('aria-label',L('首页','Home'));
+    $('language').innerHTML=icon('globe')+L('English','中文');
+    $('menu').innerHTML=icon('menu')+'<span>'+L('更多','Menu')+'</span>';
+    $('menu').setAttribute('aria-label',L('更多功能','More options'));
+    expandLabel();
+    view.innerHTML=html;
+    resetIdle();
+  }
+  function home(){
+    trail.length=0;
+    endAuto();cleanup();last='';group=0;zone=topic=tour=-1;clearVisitor();
+    render('home','<section class="welcome"><h1>'+L('你好，我是<strong>诺丁鸭</strong>！','Hi, I’m <strong>DUCKO</strong>!')+'</h1><p>'+
+      L('欢迎来到宁波诺丁汉大学 FabLab','Welcome to UNNC FabLab')+'</p></section>'+
+      '<div class="start">'+button('welcome','speaker',L('听欢迎词','Welcome'),'blue')+
+      button('listen','mic',L('语音提问','Ask by voice'),'yellow')+button('menu','menu',L('更多','More'))+'</div>');
+    view.querySelector('[data-action=menu]').setAttribute('aria-haspopup','dialog');
+  }
+  function welcome(autoplay=true){
+    endAuto();cleanup();tour=-1;
+    const greeting=L('欢迎来到<br>宁波诺丁汉大学 FabLab！','Welcome to<br>UNNC FabLab!');
+    render('welcome','<section class="hello"><div class="helloCopy"><h1>'+greeting+'</h1><p>'+
+      L('我是你的向导诺丁鸭。<br>点击「下一步」，选择参观区域。','I’m DUCKO, your guide. Tap “Next” and choose an area to explore with me.')+
+      '</p></div><img alt="" src="ducko.png"></section>'+
+      '<div class="welcomeBar"><button id="greetingAudio" data-action="greetingAudio"></button>'+
+      '<button class="blue" data-action="guide">'+L('下一步','Next')+icon('next')+'</button></div>');
+    const clip=audio=new Audio();
+    const key='audio/welcome-'+lang+'.mp3';
+    clip.src=window.KIOSK_FILES?.[key]||key;
+    clip.volume=prefs.volume;clip.playbackRate=prefs.rate;
+    function update(){
+      if(audio!==clip)return;
+      const playing=!clip.paused&&!clip.ended;
+      $('greetingAudio').innerHTML=playing?icon('pause')+L('暂停','Pause'):
+        clip.ended?icon('again')+L('重听欢迎词','Replay welcome'):icon('speaker')+L('听欢迎词','Play welcome');
+      resetIdle();
+    }
+    for(const e of ['play','pause','ended','error'])clip.addEventListener(e,update);
+    update();if(autoplay)playGreeting();
+  }
+  function playGreeting(){
+    const clip=audio;
+    if(!clip.paused&&!clip.ended){clip.pause();return}
+    if(clip.ended)clip.currentTime=0;
+    clip.play().catch(()=>{if(clip===audio)toast(L('请点播放，或直接点击「下一步」。','Tap Play or continue with Next.'))});
+  }
+  function questions(){
+    endAuto();cleanup();tour=-1;
+    const list=groups[group].map(([id,cn,en])=>'<button data-entry="'+id+'">'+L(cn,en)+icon('next')+'</button>').join('');
+    render('ask','<div class="row"><h1>'+L('你想了解什么？','What would you like to know?')+
+      '</h1><small>'+L('常见问题','FAQs')+'  '+(group+1)+' / '+groups.length+'</small></div>'+
+      '<div class="questionSet">'+list+'</div><div class="toolbar">'+
+      button('more','again',L('换一组','More questions'))+
+      button('guide','map',L('分区导览','Explore'))+
+      button('listen','mic',L('语音提问','Ask by voice'),'yellow')+'</div>');
+  }
+  function showModal(title){
+    $('sheetBack').hidden=true;
+    $('modalTitle').textContent=title;
+    $('close').innerHTML=icon('close');$('close').setAttribute('aria-label',L('关闭','Close'));
+    const sheet=$('sheet');sheet.replaceChildren();
+    modal.showModal();resetIdle();
+    return sheet;
+  }
+  function paragraph(parent,text,cls=''){
+    const p=document.createElement('p');p.className=cls;p.textContent=text;parent.append(p);return p;
+  }
+  function typeQuestion(value=''){
+    pauseActivity();
+    const sheet=showModal(L('打字提问','Type a question'));
+    sheet.innerHTML='<form><input required type="text" maxlength="200" enterkeyhint="send" autocomplete="off" aria-labelledby="modalTitle"><button class="blue">'+L('提问','Ask')+'</button></form>';
+    const input=sheet.querySelector('input');
+    input.value=value;
+    input.placeholder=L('例如，什么是 CMF？','What does CMF stand for?');
+    paragraph(sheet,L('在内置问答中查找，请勿输入个人信息。','Search the built-in Q&A. Avoid personal details.'),'hint');
+    sheet.querySelector('form').onsubmit=e=>{e.preventDefault();if(input.value.trim()){remember(!$('sheetBack').hidden);ask(input.value.trim())}};
+    input.focus();
+  }
+  function ask(text,source='typed'){
+    const match=DuckoDialogueEngine.route(text,lang,{entries,lastId:last,knowledge:false});
+    if(match.action==='stop'||match.action==='empty') return questions();
+    if(match.end)endAuto();
+    if(match.tour)return startTour(0);
+    tour=-1;
+    const id=match.id||'unknown';
+    lastQuestion=text;
+    history.push({text,id,lang});if(history.length>16)history.shift();
+    sessionEvent(source,id);
+    player(id,match.rate||prefs.rate,{question:text,converse:source==='voice'&&!match.end});
+  }
+  function titleFor(entry){
+    if(entry.id==='fab_overview')return L('实验室介绍','Lab introduction');
+    if(entry.id==='cmf_wall_narration')return L('CMF 材料墙','CMF wall');
+    return entry.title[lang];
+  }
+  function transcript(){
+    pauseActivity();
+    const entry=lookup.get(last);
+    const sheet=showModal(titleFor(entry));
+    if(lastQuestion)paragraph(sheet,L('提问　','Question  ')+lastQuestion,'hint');
+    paragraph(sheet,entry.answer[lang]);
+    const sources=entry.sources.map(x=>x.title).join(' · ');
+    paragraph(sheet,L('参考资料','Sources')+'  '+sources,'source');
+    paragraph(sheet,L('讲解采用经授权的 AI 合成音色。','Narration uses an authorised AI-generated voice.'),'hint');
+  }
+  const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+  function fitCaption(){
+    const c=$('caption');if(!c) return;
+    c.style.fontSize='';
+    let size=parseFloat(getComputedStyle(c).fontSize);
+    while(c.offsetHeight>c.parentElement.clientHeight-2 && size>18)c.style.fontSize=(--size)+'px';
+  }
+  function refreshPlayer(a){
+    if(a!==audio)return;
+    const entry=lookup.get(last);
+    const t=a.currentTime,total=Number.isFinite(a.duration)?a.duration:entry.duration[lang];
+    const cues=window.KIOSK_CAPTIONS[last][lang];
+    let n=0;
+    while(n+1<cues.length&&cues[n+1].t<=t)n++;
+    if($('caption').textContent!==cues[n].text){$('caption').textContent=cues[n].text;fitCaption()}
+    $('elapsed').style.width=Math.min(100,100*t/total)+'%';
+    $('clock').textContent=clock(t)+' / '+clock(total);
+    const state=a.error?'error':a.ended?'ended':a.paused?'paused':'playing';
+    if($('playState').dataset.status===state)return;
+    $('playState').dataset.status=state;
+    $('playState').textContent={
+      error:L('音频不可用','Audio unavailable'),ended:L('讲解结束','Finished'),
+      paused:L('已暂停','Paused'),playing:autoUntil?L('连续对话中','Continuous'):L('AI 语音讲解','AI narration')
+    }[state];
+    $('play').innerHTML=state==='playing'?icon('pause')+L('暂停','Pause'):
+      state==='ended'?icon('again')+L('重播','Replay'):icon('play')+L('播放','Play');
+    resetIdle();
+  }
+  function play(a){
+    if(a.ended)a.currentTime=0;
+    a.play().catch(()=>{if(a===audio){refreshPlayer(a);toast(L('请点播放，或查看讲解全文。','Tap Play or read the full text.'))}});
+  }
+  function player(id,rate=prefs.rate,{question='',converse=false,station=-1,autoplay=true}={}){
+    if(!converse)endAuto();
+    cleanup();last=id;tour=station;lastQuestion=question;
+    sessionEvent('play',id);
+    const entry=lookup.get(id),cmf=id.startsWith('cmf_');
+    if(cmf&&(group===0||group===4))group=1;
+    if(!cmf&&group!==4)group=0;
+    const supplementary=tour>=0?
+      button(tour>0?'prev':'guide','',tour>0?L('上一站','Previous'):L('分区','Areas'))+
+      button(tour===2?'end':'next','',tour===2?L('结束参观','End tour'):L('下一站','Next stop'),'yellow'):
+      button('ask','chat',L('常见问题','FAQs'))+button('listen','mic',L('语音追问','Ask more'),'yellow');
+    render('player','<div class="playerTop"><h1></h1>'+button('transcript','text',L('看全文','Full text'))+
+      '</div><section class="media"><div class="speech"><div class="portrait"><img alt="" src="ducko.png"></div><p id="caption" aria-live="polite"></p></div>'+
+      '<div class="meter"><span id="playState"></span><div class="rail"><i id="elapsed"></i></div><span id="clock"></span></div></section>'+
+      '<div class="toolbar"><button data-action="play" id="play" class="blue"></button>'+
+      button('stop','stop',L('停止','Stop'))+
+      supplementary+'</div>');
+    const heading=view.querySelector('h1');
+    heading.textContent=tour>=0?(tour+1)+' / 3　'+L(...Guide.labels[tour]):titleFor(entry);
+    if(question){
+      const edit=document.createElement('button');
+      edit.dataset.action='edit';edit.className='heard';
+      const line=document.createElement('span');
+      line.textContent=(converse?L('我听到的　','I heard  '):'')+question;
+      edit.title=L('点击修正提问','Tap to correct the question');
+      edit.append(line);
+      heading.replaceWith(edit);
+    }
+    const a=audio=new Audio();a.volume=prefs.volume;
+    a.addEventListener('ended',()=>{
+      if(a!==audio||!converse||!autoUntil)return;
+      relisten=setTimeout(()=>{if(audio===a&&a.ended&&!document.hidden&&!modal.open&&autoUntil>Date.now())listen()},480);
+    });
+    a.preload='auto';
+    for(const e of ['timeupdate','play','pause','loadedmetadata','ended','error'])a.addEventListener(e,()=>refreshPlayer(a));
+    const url=entry.audio[lang].guide;
+    a.src=window.KIOSK_FILES?.[url]||url;a.playbackRate=rate;
+    refreshPlayer(a);if(autoplay)play(a);
+  }
+  function clearVisitor(){
+    lastQuestion='';history=[];
+    if(lastClip)URL.revokeObjectURL(lastClip);
+    lastClip='';
+  }
+  function endAuto(){
+    autoUntil=0;clearTimeout(relisten);clearInterval(autoTimer);
+    updateLoop();
+  }
+  function updateLoop(){
+    const b=$('autoBtn');if(!b)return;
+    const active=autoUntil>Date.now();
+    b.setAttribute('aria-pressed',String(active));
+    b.textContent=active?L('结束连续','End loop')+' '+Math.ceil((autoUntil-Date.now())/1000)+'s':L('连续对话','Continuous');
+  }
+  function toggleLoop(){
+    if(autoUntil){endAuto();return}
+    autoUntil=Date.now()+120000;
+    autoTimer=setInterval(()=>{
+      if(Date.now()<autoUntil)return updateLoop();
+      endAuto();if(page==='listen')questions();
+      toast(L('两分钟连续对话已结束。','The two-minute conversation has ended.'));
+    },500);
+    updateLoop();
+    toast(L('连续对话已开启，回答结束后自动收音。','The mic will reopen after each answer.'));
+  }
+  function pauseActivity(){
+    endAuto();
+    if(page==='listen')questions();
+    if(audio&&!audio.paused)audio.pause();
+  }
+  function recover(e){
+    endAuto();recording='';
+    const messages={
+      NotAllowedError:L('请在浏览器的站点权限里允许麦克风，再点重试。','Allow microphone access in your browser and try again.'),
+      NotFoundError:L('未找到麦克风，请接上设备或检查输入设置。','Check the selected microphone or connect a device.'),
+      NotReadableError:L('麦克风可能正被其他应用占用，请关闭后重试。','The microphone may be busy. Close other audio apps and retry.'),
+      OverconstrainedError:L('选定的麦克风不可用，请改回系统默认。','Switch back to the default microphone.'),
+      NotSupportedError:L('此窗口无法使用麦克风。请在 Chrome 或 Edge 打开「预览胸屏和麦克风」本机版或 HTTPS 版。','Open the local preview or HTTPS app in Chrome or Edge to use the microphone.'),
+      NoSpeech:L('靠近麦克风，试着说“介绍一下实验室”。','Move closer and say “Tell me about the lab”.'),
+      PrepareFailed:L('请检查本地模型文件是否齐全。网页首次加载需要联网，稍后可以重试。','Check the speech model files. A first web visit requires a connection. Try again.')
+    };
+    const name=/No speech|too short/i.test(e.message)?'NoSpeech':e.name;
+    const title=name==='NoSpeech'?L('我没听清','I didn’t catch that'):L('语音暂时不可用','Speech unavailable');
+    const hint=messages[name]||L('语音识别未完成。请重试或检查语音设置。','Try again or check the microphone settings.');
+    sessionEvent('speech_error',name);
+    render('retry','<section class="listen" role="status">'+icon('mic')+'<h1>'+title+'</h1><p>'+hint+'</p></section>'+
+      '<div class="toolbar">'+button('settings','gear',L('语音设置','Settings'))+button('ask','chat',L('常见问题','FAQs'))+
+      button('listen','mic',L('重试语音','Try again'),'yellow')+'</div>');
+  }
+  async function listen(){
+    cleanup();tour=-1;const version=generation;
+    const states={
+      loading:[L('准备语音识别…','Preparing speech…'),L('正在启动本地识别，请稍候。','Starting local speech recognition…')],
+      permission:[L('请允许使用麦克风','Allow microphone access'),L('请在浏览器提示中选择允许。','Choose Allow in the browser prompt.')],
+      listening:[L('我在听，请说…','I’m listening…'),L('例如，实验室有哪些设备？','Try “What equipment does the lab have?”')],
+      recognizing:[L('正在识别问题…','Recognising speech…'),L('语音在设备上处理。','Processing speech on this device.')]
+    };
+    const onProgress=info=>{if(version===generation&&recording==='loading'&&$('micHint')&&info.message)$('micHint').textContent=info.message};
+    const onLevel=(level,time)=>{
+      if(version!==generation||!$('bars'))return;
+      $('bars').style.setProperty('--level',level.toFixed(2));
+      $('micTime').textContent=Math.max(0,15-Math.floor(time))+' s';
+    };
+    const onAudio=samples=>{
+      if(version!==generation)return;
+      if(lastClip)URL.revokeObjectURL(lastClip);
+      lastClip=Guide.wavURL(samples);
+    };
+    try{
+      const result=await mic.start(lang,status=>{
+        if(version!==generation)return;
+        recording=status;
+        const [title,hint]=states[status], active=status==='listening';
+        const bars='<div class="levels"><span id="bars" aria-hidden="true">'+
+          [4,9,6,14,23,18,30,19,28,15,8,12,5].map(h=>'<i style="--n:'+h+'"></i>').join('')+'</span><span id="micTime">15 s</span></div>';
+        render('listen','<section class="listen '+(active?'active':'')+'" role="status">'+icon('mic')+'<h1>'+title+'</h1><p id="micHint">'+hint+'</p>'+(active?bars:'')+'</section>'+
+          '<div class="toolbar">'+button('ask','chat',L('常见问题','FAQs'))+
+          '<button id="autoBtn" data-action="auto"></button>'+
+          (active?button('finish','check',L('说完了','Done'),'yellow'):button('end','close',L('取消','Cancel')))+
+          '</div>');
+        updateLoop();
+      },{...prefs,onLevel,onProgress,onAudio});
+      if(version===generation)ask(result,'voice');
+    }catch(e){
+      if(version!==generation)return;
+      if(e.name==='AbortError')return questions();
+      recover(recording==='loading'?{name:'PrepareFailed'}:e);
+    }
+  }
+  function startTour(index){
+    if(index<0||index>=Guide.points.length)return home();
+    player(Guide.points[index],prefs.rate,{station:index});
+  }
+  function showZones(index=-1,part=-1){
+    endAuto();cleanup();tour=-1;zone=index;topic=part;
+    Guide.panel({L,button,render,zone,topic});
+  }
+  function voices(){
+    endAuto();cleanup();tour=-1;clearVisitor();
+    render('studio','');
+    studio.open({view,lang,toast,home,...prefs});
+  }
+  function checkLeave(){
+    return page!=='studio'||!studio.hasDraft()||confirm(L('离开将清除当前录音草稿。确定离开吗？','Leaving clears your current recordings. Leave now?'));
+  }
+  function menu(){
+    if(page==='studio'){if(!checkLeave())return;home()}
+    pauseActivity();
+    const sheet=showModal(L('更多功能','More options'));
+    sheet.innerHTML='<div class="utility mainMenu">'+
+      button('guide','map',L('分区导览','Explore'))+
+      button('tour','play',L('三站讲解','Guided tour'))+
+      button('cmf','layers',L('CMF 材料墙','CMF wall'))+
+      button('ask','chat',L('常见问题','FAQs'))+
+      button('type','type',L('文字提问','Type instead'))+
+      button('settings','gear',L('语音设置','Settings'))+
+      button('studio','wave',L('切换音色试听','Try voices'))+'</div>';
+  }
+  function conversation(){
+    const sheet=showModal(L('本次对话','Conversation'));
+    if(!history.length)paragraph(sheet,L('还没有对话。点击语音提问开始。','Tap Ask by voice to begin.'));
+    history.slice().reverse().forEach(turn=>{
+      paragraph(sheet,turn.text,'questionText');
+      paragraph(sheet,lookup.get(turn.id).answer[turn.lang]);
+    });
+    if(lastClip){
+      paragraph(sheet,L('回听最近一次提问','Play the last question'),'hint');
+      const a=document.createElement('audio');a.controls=true;a.src=lastClip;sheet.append(a);
+    }
+    sheet.insertAdjacentHTML('beforeend','<div class="utility">'+button('listen','mic',L('语音提问','Ask by voice'),'yellow')+button('end','again',L('清空并返回','Clear & exit'))+'</div>');
+  }
+  function classic(){
+    endAuto();cleanup();clearVisitor();window.DuckoBrowserASR?.dispose();
+    const relative=window.KIOSK_FILES?'kiosk/classic/index.html':'classic/index.html';
+    location.assign(new URL(relative+'?lang='+lang+(window.KIOSK_FILES?'&single=1':''),location.href));
+  }
+  function settings(){
+    pauseActivity();
+    const sheet=showModal(L('语音设置','Voice settings'));
+    sheet.innerHTML='<div class="preferences"><label>'+L('音量','Volume')+'<input type="range" id="volume" min="0" max="1" step=".05" value="'+prefs.volume+'"></label>'+
+      '<label>'+L('语速','Speed')+'<select id="speed"><option value="0.85">0.85×</option><option value="1">1×</option><option value="1.15">1.15×</option></select></label>'+
+      '<label>'+L('麦克风','Microphone')+'<select id="device"><option value="">'+L('系统默认','System default')+'</option></select></label></div>'+
+      '<div class="utility">'+button('preload','mic',L('准备当前语音','Load speech'))+
+      button('test','play',L('示例自检','Test speech'))+
+      button('follow','chat',L('自检追问','Test follow-up'))+
+      button('stats','text',L('导出统计','Export stats'))+
+      button('measure','expand',L('尺寸检查','Screen size'))+'</div>';
+    paragraph(sheet,L('正式讲解和问答固定使用孙老师授权的合成音色。点语音提问后停顿约 1.4 秒，或点「说完了」。自检使用中文示例，不开启麦克风。','Guide answers use the authorised Sun voice. Pause for 1.4 seconds or tap Done. Tests use Chinese samples without accessing the mic.'),'hint');
+    sheet.insertAdjacentHTML('beforeend','<p class="hint">'+L('校园摄影','Campus photo')+' · <a href="https://commons.wikimedia.org/wiki/File%3ATrent_Building_%28TRENT%29_of_the_University_of_Nottingham_Ningbo_China%2C_photographed_outside_the_campus_across_Nottingham_Lake.jpg" target="_blank" rel="noopener noreferrer">Trent Building, UNNC — 源義信</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · Wikimedia Commons</p>');
+    const device=$('device');
+    $('speed').value=String(prefs.rate);
+    $('speed').onchange=e=>{prefs.rate=Number(e.target.value);if(audio)audio.playbackRate=prefs.rate};
+    $('volume').oninput=e=>{prefs.volume=Number(e.target.value);if(audio)audio.volume=prefs.volume};
+    device.onchange=()=>prefs.deviceId=device.value;
+    navigator.mediaDevices?.enumerateDevices?.().then(list=>{
+      if($('device')!==device)return;
+      list.filter(x=>x.kind==='audioinput'&&x.deviceId).forEach((x,i)=>device.add(new Option(x.label||L('输入 ','Input ')+(i+1),x.deviceId)));
+      if([...device.options].some(x=>x.value===prefs.deviceId))device.value=prefs.deviceId;
+    }).catch(()=>{});
+  }
+  function exportStats(){
+    const url=URL.createObjectURL(new Blob([JSON.stringify({events:metrics,contains_audio:false,contains_transcript:false})],{type:'application/json'}));
+    const a=document.createElement('a');a.download='ducko-kiosk-stats.json';a.href=url;a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),5000);
+  }
+  async function selfTest(kind){
+    endAuto();cleanup();const v=generation;
+    const target=kind==='preload'?lang:'zh';
+    const controller=new AbortController();testController=controller;
+    recording='loading';
+    render('listen','<section class="listen">'+icon('mic')+'<h1>'+L('准备本机语音','Preparing speech')+'</h1><p id="micHint"></p></section>'+button('end','close',L('取消','Cancel')));
+    try{
+      const engine=window.DuckoBrowserASR;
+      await engine.prepare(target,x=>{if(v===generation)$('micHint').textContent=x.message},controller.signal);
+      if(v!==generation)return;
+      if(kind==='preload'){
+        home();toast(L('中文语音已就绪，点击语音提问即可。','English is ready. Tap Ask by voice.'));return;
+      }
+      const file='classic/audio/check/'+(kind==='test'?'question':'followup')+'.wav';
+      const data=await (await fetch(window.KIOSK_FILES?.[file]||file,{signal:controller.signal})).arrayBuffer();
+      const ctx=new OfflineAudioContext(1,16000,16000);
+      const sample=await ctx.decodeAudioData(data);
+      const result=await engine.transcribe(sample.getChannelData(0),target,controller.signal);
+      if(v!==generation)return;
+      lang=target;
+      if(!result.text)throw new Error('No speech');
+      ask(result.text,'self-test');
+    }catch(e){if(v===generation)recover(e)}
+    finally{if(testController===controller)testController=null}
+  }
+  let testController=null;
+  function measurements(){
+    if(page!=='home')home();
+    const sheet=showModal(L('横屏尺寸检查','Landscape check'));
+    const read=()=>{
+      if(!modal.open)return;
+      const size=b=>Math.round(b.getBoundingClientRect().height);
+      const hot=size(view.querySelector('button')),small=size($('language'));
+      const mm=n=>(n*devicePixelRatio*8.7*25.4/Math.hypot(1340,800)).toFixed(1);
+      sheet.replaceChildren();
+      paragraph(sheet,L('当前页面','Viewport')+'  '+innerWidth+' × '+innerHeight+' CSS px · DPR '+devicePixelRatio);
+      paragraph(sheet,L('首页按钮高度','Main button')+'  '+hot+' px ≈ '+mm(hot)+' mm\n'+L('语言按钮高度','Language button')+'  '+small+' px ≈ '+mm(small)+' mm');
+      paragraph(sheet,L('按 8.7 英寸、1340 × 800 原生分辨率估算。请在平板默认缩放下用直尺复核。','Estimated for an 8.7-inch 1340 × 800 panel. Check with a ruler at default zoom.'),'hint');
+    };
+    read();window.addEventListener('resize',read);modal.addEventListener('close',()=>window.removeEventListener('resize',read),{once:true});
+  }
+  const actions={
+    welcome:()=>welcome(),greetingAudio:playGreeting,menu,cmf:()=>player('cmf_wall_narration'),
+    play:()=>{if(audio.paused)play(audio);else{audio.pause();refreshPlayer(audio)}},stop:home,
+    ask:questions,more:()=>{group=(group+1)%groups.length;questions()},
+    type:()=>typeQuestion(),edit:()=>typeQuestion(lastQuestion),listen,
+    finish:()=>{if(recording==='listening')mic.finish()},transcript,
+    auto:toggleLoop,end:home,studio:voices,settings,conversation,classic,
+    measure:measurements,stats:exportStats,guide:()=>showZones(),tour:()=>startTour(0),
+    prev:()=>startTour(tour-1),next:()=>startTour(tour+1),
+    preload:()=>selfTest('preload'),test:()=>selfTest('test'),follow:()=>selfTest('follow')
+  };
+  function runAction(e){
+    const b=e.target.closest('button[data-entry],button[data-action]'); if(!b)return;
+    const fromMenu=!!b.closest('.mainMenu');
+    const action=b.dataset.action;
+    if(b.dataset.entry||/^(welcome|zone[0-4]|topic[0-4]|guide|tour|ask|listen|cmf|studio|test|follow)$/.test(action))remember(fromMenu);
+    if(modal.open)modal.close();
+    if(b.dataset.entry){
+      if(b.dataset.entry==='tour_start')return startTour(0);
+      const entry=lookup.get(b.dataset.entry);
+      history.push({text:b.textContent,id:entry.id,lang});if(history.length>16)history.shift();
+      return player(entry.id);
+    }
+    if(/^zone[0-4]$/.test(action))return showZones(Number(action.slice(-1)));
+    if(/^topic[0-4]$/.test(action))return showZones(2,Number(action.slice(-1)));
+    actions[action]?.();
+    if(fromMenu&&modal.open){
+      $('sheetBack').hidden=false;
+      $('sheetBack').innerHTML=icon('back');
+      $('sheetBack').setAttribute('aria-label',L('返回','Back'));
+    }
+  }
+  view.addEventListener('click',runAction);
+  $('sheet').addEventListener('click',runAction);
+  $('home').onclick=()=>{if(checkLeave())home()};
+  $('back').onclick=goBack;
+  $('sheetBack').onclick=()=>{modal.close();menu()};
+  $('menu').onclick=menu;
+  $('language').onclick=()=>{
+    lang=L('en','zh');endAuto();
+    if(page==='player')player(last,prefs.rate,{station:tour});
+    else if(page==='welcome')welcome();
+    else if(page==='home')home();
+    else if(page==='studio'){
+      document.documentElement.lang=L('zh-CN','en');
+      $('language').innerHTML=icon('globe')+L('English','中文');
+      $('menu').innerHTML=icon('menu')+'<span>'+L('更多','Menu')+'</span>';
+      $('menu').setAttribute('aria-label',L('更多功能','More options'));
+      $('home').innerHTML=icon('home')+'<span>'+L('首页','Home')+'</span>';
+      $('home').setAttribute('aria-label',L('首页','Home'));
+      $('back').innerHTML=icon('back')+'<span>'+L('返回','Back')+'</span>';
+      $('back').setAttribute('aria-label',L('返回','Back'));
+      expandLabel();studio.setLanguage(lang);
+    }else if(page==='zone'||page==='guide')showZones(zone,topic);
+    else if(page==='listen'||page==='retry')listen();
+    else questions();
+  };
+  $('expand').onclick=async()=>{
+    try{
+      if(document.fullscreenElement)await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    }catch{toast(L('请使用浏览器的全屏模式。','Use your browser’s full screen mode.'))}
+  };
+  $('close').onclick=()=>modal.close();
+  modal.addEventListener('close',()=>{if(!modal.open)$('sheet').replaceChildren();resetIdle()});
+  document.addEventListener('fullscreenchange',expandLabel);
+  document.addEventListener('pointerdown',resetIdle);
+  document.addEventListener('keydown',resetIdle);
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){endAuto();audio?.pause();if(page==='listen')questions();if(modal.open)modal.close()}
+  });
+  window.addEventListener('resize',fitCaption);
+  let timer;
+  $('wordmark').onpointerdown=()=>{timer=setTimeout(measurements,1500)};
+  for(const e of ['pointerup','pointercancel','pointerleave'])$('wordmark').addEventListener(e,()=>clearTimeout(timer));
+  window.addEventListener('pagehide',()=>{endAuto();clearVisitor();cleanup()});
+  window.addEventListener('pageshow',e=>{if(e.persisted)home()});
+  if(new URLSearchParams(location.search).get('lang')==='en')lang='en';
+  home();
+  if(location.search.includes('measure=1'))measurements();
+  if(location.protocol!=='file:' && window.isSecureContext && 'serviceWorker' in navigator)
+    navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>toast(L('离线缓存不可用，请保持联网。','Offline cache unavailable. Stay connected.')));
+})();

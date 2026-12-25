@@ -1,0 +1,98 @@
+[
+  {
+    "language": "zh",
+    "model": "vosk-model-small-cn-0.22",
+    "file": "vosk-model-small-cn-0.22-browser-v2.tar.gz",
+    "bytes": 43890256,
+    "sha256": "22cef0e5f8efc0cd484e79910fabf1d5f277f9f9e8aa83bed4a8397d966b5efa",
+    "source": "https://alphacephei.com/vosk/models/vosk-model-small-cn-0.22.zip",
+    "license": "Apache-2.0",
+    "packaging": "browser-v2-explicit-directories-0755-files-0644",
+    "browser_delivery": "parts-v1",
+    "parts": [
+      {
+        "file": "vosk-model-small-cn-0.22-browser-v2.tar.gz.part01.bin",
+        "bytes": 6291456,
+        "sha256": "4807b5fce12c02edec3da4ac31d2de58f0e35e78c37886c7ab92d8168c36367c"
+      },
+      {
+        "file": "vosk-model-small-cn-0.22-browser-v2.tar.gz.part02.bin",
+        "bytes": 6291456,
+        "sha256": "000344d29a50a16eaa78e81a0fe31e29e19b4557ee2b6554369b3ccac518c2a0"
+      },
+      {
+        "file": "vosk-model-small-cn-0.22-browser-v2.tar.gz.part03.bin",
+        "bytes": 6291456,
+        "sha256": "e0bd0a58721ee412bdbc807f03accf8214af5093e0cc09a9d564dd4274f6c423"
+      },
+      {
+        "file": "vosk-model-small-cn-0.22-browser-v2.tar.gz.part04.bin",
+        "bytes": 6291456,
+        "sha256": "2f1ae5c8db8417bc2c6de96a10d1ef34d408f920bee054bdde4ccc7ce7911330"
+      },
+      {
+        "file": "vosk-model-small-cn-0.22-browser-v2.tar.gz.part05.bin",
+        "bytes": 6291456,
+        "sha256": "b4976010246ee7cbbe8e75e7a27b21e4849f2e77bc77da3aeb7af90132436fa2"
+      },
+      {
+        "file": "vosk-model-small-cn-0.22-browser-v2.tar.gz.part06.bin",
+        "bytes": 6291456,
+        "sha256": "40edfe65e050068a63935ec556cfff288ebff63cbdd833fe65775f477edebb88"
+      },
+      {
+        "file": "vosk-model-small-cn-0.22-browser-v2.tar.gz.part07.bin",
+        "bytes": 6141520,
+        "sha256": "70d560b5156ce6a78869549e1bb4ea520d847dbc0835bd32670c406accb86569"
+      }
+    ]
+  },
+  {
+    "language": "en",
+    "model": "vosk-model-small-en-us-0.15",
+    "file": "vosk-model-small-en-us-0.15-browser-v2.tar.gz",
+    "bytes": 41183955,
+    "sha256": "547d13e3931d61f0672039b9cd4b1eef684ff764fdb583f0a3ddc5e6d1f7e76f",
+    "source": "https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip",
+    "license": "Apache-2.0",
+    "packaging": "browser-v2-explicit-directories-0755-files-0644",
+    "browser_delivery": "parts-v1",
+    "parts": [
+      {
+        "file": "vosk-model-small-en-us-0.15-browser-v2.tar.gz.part01.bin",
+        "bytes": 6291456,
+        "sha256": "5d2f8cb1bdb69befa1ff6d153edabf1feb41acb5bf2f4173a8885ec3710eabcc"
+      },
+      {
+        "file": "vosk-model-small-en-us-0.15-browser-v2.tar.gz.part02.bin",
+        "bytes": 6291456,
+        "sha256": "cf8c223859f9c51758f0e2e0dc9eefa1ad6b3d105e6dcae7206f3214cbe7e9eb"
+      },
+      {
+        "file": "vosk-model-small-en-us-0.15-browser-v2.tar.gz.part03.bin",
+        "bytes": 6291456,
+        "sha256": "d7974d16d710285afed4ce4ad7e3a4abe175854800680864cd27f419ad0793d9"
+      },
+      {
+        "file": "vosk-model-small-en-us-0.15-browser-v2.tar.gz.part04.bin",
+        "bytes": 6291456,
+        "sha256": "93ad1104d8dcc1d92474ab801c69030949d6c7aaa7809729766e46aaf9e85a90"
+      },
+      {
+        "file": "vosk-model-small-en-us-0.15-browser-v2.tar.gz.part05.bin",
+        "bytes": 6291456,
+        "sha256": "793f0d4942627e5e0f5177d8d0cc6a8a883b6eac46b77af8f3285561154aed61"
+      },
+      {
+        "file": "vosk-model-small-en-us-0.15-browser-v2.tar.gz.part06.bin",
+        "bytes": 6291456,
+        "sha256": "524e0bc418d745e578fdf1f9590dd2c3cb5db5239baed643cef69207be856187"
+      },
+      {
+        "file": "vosk-model-small-en-us-0.15-browser-v2.tar.gz.part07.bin",
+        "bytes": 3435219,
+        "sha256": "b6183a46fde1c59a3b8022174e71a0647ff133ee8a2fe7d688acb4bdafefac40"
+      }
+    ]
+  }
+]

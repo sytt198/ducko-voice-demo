@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>诺丁鸭 · UNNC FabLab</title>
+<meta name="theme-color" content="#FAF6EF">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="voice.css">
+</head>
+<body>
+<!-- Theme the decorative sky and linework, leaving the original illustration intact. -->
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;pointer-events:none">
+  <defs>
+    <filter id="portland" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feColorMatrix in="SourceGraphic" result="cool" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -26 0 26 0 -.12"/>
+      <feColorMatrix in="SourceGraphic" result="ink" values=".975 .173 0 0 0  .975 .173 0 0 0  .975 .173 0 0 0  0 0 0 1 0"/>
+      <feComponentTransfer in="ink" result="stone">
+        <feFuncR type="linear" slope=".91765" intercept=".06275"/>
+        <feFuncG type="linear" slope=".81569" intercept=".14902"/>
+        <feFuncB type="linear" slope=".70588" intercept=".23137"/>
+      </feComponentTransfer>
+      <feComposite in="stone" in2="cool" operator="in"/>
+      <feComposite in2="SourceGraphic" operator="over"/>
+    </filter>
+  </defs>
+</svg>
+<div id="stage" data-page="home">
+  <header>
+    <div class="tools left">
+      <div id="wordmark">UNNC <strong>FabLab</strong></div>
+      <button id="back" hidden></button>
+      <button id="home" hidden></button>
+      <button id="menu" aria-haspopup="dialog" hidden></button>
+    </div>
+    <div class="tools">
+      <button id="language"></button>
+      <button id="expand"></button>
+    </div>
+  </header>
+  <main id="view"></main>
+</div>
+<dialog id="modal" aria-labelledby="modalTitle">
+  <div class="modalTitle"><button id="sheetBack" hidden></button><h2 id="modalTitle"></h2><button id="close"></button></div>
+  <section id="sheet"></section>
+</dialog>
+<div id="notice" role="status" hidden></div>
+<script src="dialogue-data.js"></script>
+<script src="dialogue-engine.js"></script>
+<script src="captions.js"></script>
+<script src="browser-asr.js"></script>
+<script src="samples.js"></script>
+<script src="studio.js"></script>
+<script src="listen.js"></script>
+<script src="guide.js"></script>
+<script src="app.js"></script>
+</body></html>

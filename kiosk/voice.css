@@ -1,0 +1,135 @@
+/* Touch-first controls shared with the existing chest display. */
+#menu{font-size:clamp(17px,1.95vw,36px);padding-inline:.78em}
+#menu svg{width:1.12em}
+#wordmark{touch-action:manipulation}
+#stage[data-page=home] .left{gap:2.3vw}
+.start [data-action=studio] svg{width:min(6.6vw,11vh)}
+#modal{max-width:min(92vw,1030px)}
+#sheet{padding:0 .65vw .75vw}
+.utility,.destinations,.zone-list{display:grid;gap:var(--gap)}
+.utility,.destinations{grid-template-columns:repeat(3,minmax(0,1fr))}
+.utility{padding:.4em 0 .55em}
+.utility button,.preferences select,.preferences input,.zone-list button,.destinations button{background:var(--tint);border:1px solid var(--line);box-shadow:none}
+.utility button,.destinations button{font-size:clamp(17px,2.2vw,40px);min-height:max(var(--touch),12dvh);padding:.4em .35em}
+.utility button svg,.destinations button svg{color:var(--navy)}
+.utility .yellow,.destinations .yellow{background:var(--orange);border:none}
+.utility .yellow svg,.destinations .yellow svg{color:var(--navy)}
+.preferences{display:flex;flex-wrap:wrap;gap:var(--gap)}
+.preferences label{flex:auto;display:flex;align-items:center;gap:.5em;font-size:clamp(17px,2vw,40px);font-weight:700}
+.preferences :is(select,input){flex:auto;color:var(--navy);min-width:65px;border-radius:12px;font:inherit;padding:.22em;min-height:var(--touch);max-width:min(50vw,370px)}
+.preferences input{width:14vw}
+#sheet audio{display:block;width:100%;margin:.25em 0}
+.questionText{font-weight:bold;color:var(--navy)}
+.destinations,.zone-list{flex:1;min-height:0}
+.destinations{grid-template-rows:1fr 1fr}
+.destinations button{flex-direction:column;background:var(--paper);box-shadow:var(--shadow);font-size:clamp(19px,2.6vw,52px);border:none}
+.destinations button svg{width:min(4.2vw,8vh);height:min(4.2vw,8vh)}
+.zone-list{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}
+.zone-list button{font-size:clamp(18px,2.3vw,42px);background:var(--paper);padding:.25em .5em;line-height:1.12}
+.zone-list button:only-child,.zone-list button:nth-child(odd):last-child{grid-column:1/-1}
+#stage[data-page=zone] .row button{font-size:clamp(17px,2.05vw,40px)}
+#stage[data-page=zone] .row h1{font-size:clamp(19px,2.6vw,56px)}
+.playerTop button.heard{flex:1 1 0;min-width:0;max-width:80%;font-size:clamp(19px,2.25vw,48px);font-weight:650;text-align:left;overflow:hidden;display:block;color:var(--dark);background:var(--paper)}
+.heard span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage .listen{gap:min(1.6vh,14px)}
+#stage .listen p{font-size:clamp(18px,2.16vw,38px)}
+#stage .listen>svg{width:min(16vh,14vw);height:min(16vh,14vw);padding:min(2.8vh,2.4vw)}
+#stage[data-page=listen] .toolbar{grid-template-columns:1fr 1.12fr 1.15fr}
+#stage[data-page=listen] .toolbar button{font-size:clamp(17px,2.3vw,48px)}
+#autoBtn[aria-pressed=true]{background:var(--navy);color:var(--stone)}
+.levels{display:flex;align-items:center;gap:1em;min-height:34px;color:var(--navy);font-weight:bold;font-variant-numeric:tabular-nums}
+#bars{display:flex;align-items:center;gap:5px;height:35px}
+#bars i{display:block;width:6px;background:currentColor;border-radius:8px;height:calc(5px + var(--n)*var(--level,0)*1px);transition:height .095s linear}
+@media(max-height:420px){
+  .zone-list{gap:8px}
+  .zone-list button{font-size:17px}
+  .listen h1{font-size:23px}
+  .utility button{font-size:17px}
+  .destinations button{font-size:18px}
+  .zone-list button,.utility button{min-height:48px}
+  #stage .listen{gap:5px}
+}
+@media(orientation:portrait){
+  #menu{min-width:48px;width:48px;padding:0}
+  #menu span{display:none}
+  .tools{gap:7px}
+  .left #wordmark{font-size:4.45vw}
+  #stage .tools.left{gap:8px}
+  #language{padding:0 8px}
+  #language svg{display:none}
+  .utility,.destinations{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .destinations button svg{width:33px;height:33px}
+  .utility button{min-height:60px;font-size:16px}
+  #stage[data-page=listen] .toolbar{grid-template-columns:1fr 1fr}
+  #stage .listen>svg{width:19vw;height:19vw}
+  .zone-list{grid-template-columns:1fr}
+  .zone-list button{font-size:17px}
+  .preferences input{width:35vw}
+}
+@media(max-width:735px){
+  #menu span{display:none}
+  .toolbar button svg{width:1em}
+  .utility button{gap:.25em}
+}
+@media (max-height:300px) {
+  dialog[open]{max-height:96dvh;padding-block:4px}
+  #sheet .hint{display:none}
+}
+
+/* Visitor navigation and the five illustrated areas */
+#back svg{width:1.15em}
+#sheetBack{padding:0}
+.modalTitle h2{flex:1;padding-bottom:.15em}
+#sheet a{color:inherit;text-decoration:underline}
+.mainMenu button[data-action=studio]{grid-column:1/-1;background:var(--navy);color:var(--stone)}
+.mainMenu button[data-action=studio] svg{color:inherit}
+.start [data-action=listen],.destinations [data-action=listen],
+.destinations [data-action=listen] svg{color:#fff}
+.start [data-action=listen],.destinations [data-action=listen]{
+  text-shadow:0 1px 3px #78350070;
+  background:linear-gradient(175deg,var(--orange) 44%,#db5d00);
+}
+.start [data-action=listen] svg,.destinations [data-action=listen] svg{filter:drop-shadow(0 1px 2px #78350052)}
+.destinations .destination{position:relative;overflow:hidden;isolation:isolate;padding:0;justify-content:end;min-height:0;background:#dae5ec;color:white}
+.destination picture{position:absolute;inset:0;overflow:hidden;z-index:-2}
+.destination img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .22s}
+.destination:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#081e33f7 0%,#081e33be 20%,#081e3326 55%,transparent 80%)}
+.destination.campus img{object-position:50% 30%}
+.destination.cmf img{object-position:50% 33%}
+.destination.visit img{object-position:80% 10%;width:123%;left:-16%;height:128%}
+.destination.ducko{background:linear-gradient(125deg,#c1dde4,#b4d0df)}
+.destination.ducko img{object-fit:contain;object-position:75% top;height:155%;top:2%}
+.destination span{display:flex;align-items:center;justify-content:space-between;width:100%;padding:.55em .72em;font-weight:750;text-shadow:0 1px 4px #06142577}
+.destinations .destination span svg{color:inherit;width:1em;height:1em;stroke-width:2.5}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.destination:hover img{transform:scale(1.045)}}
+.hello{display:flex;align-items:center;justify-content:space-between;flex:1;min-height:0;overflow:hidden;padding:0 2vw;border-radius:var(--radius);background:linear-gradient(115deg,transparent 37%,#f5e7d4 100%)}
+.hello img{width:33%;height:100%;object-fit:contain;object-position:center bottom;align-self:end}
+.helloCopy{width:65%;display:grid;gap:2.6dvh}
+.helloCopy h1{font-size:clamp(25px,min(4.1vw,7.6dvh),73px);text-wrap:balance;font-weight:900;line-height:1.27}
+.helloCopy p{font-size:clamp(18px,min(2.85vw,5.1dvh),50px);line-height:1.5;text-wrap:pretty}
+.welcomeBar{display:grid;grid-template-columns:1fr 1.4fr;gap:var(--gap)}
+.welcomeBar button{min-height:max(var(--touch),14dvh);font-size:clamp(19px,2.8vw,48px)}
+.welcomeBar .blue svg{color:var(--orange);stroke-width:3;width:1.1em}
+@media(orientation:portrait){
+  #back,#home{width:var(--touch);padding:0}
+  #back span,#home span{display:none}
+  .hello{flex-direction:column;padding:clamp(20px,6vh,52px) 4vw 0;gap:1em}
+  .helloCopy{width:100%;gap:.8em}
+  .helloCopy h1{font-size:clamp(22px,6.3vw,43px)}
+  .helloCopy p{font-size:clamp(18px,5vw,30px);text-wrap:balance}
+  .hello img{width:100%;flex:1;min-height:0;height:0}
+  .welcomeBar{grid-template-columns:1fr 1fr}
+  .welcomeBar button{min-height:max(66px,10dvh);font-size:clamp(16px,4.3vw,26px);padding:.3em}
+  .destinations{grid-template-rows:repeat(3,minmax(0,1fr))}
+  .destination span{font-size:clamp(16px,4.3vw,31px);padding:.74em .52em}
+  .destination.visit img{object-position:79% top}
+  .destination.ducko img{height:122%}
+  .mainMenu button{padding:.45em .2em}
+}
+@media(max-width:365px) and (orientation:portrait){
+  #stage{padding-inline:8px}
+  #stage .tools,#stage .tools.left,header{gap:4px}
+  #back,#home,#menu,#expand{min-width:48px;width:48px}
+  #language{font-size:15px;padding:0 .35em}
+  .destination span svg{display:none}
+}
