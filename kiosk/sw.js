@@ -1,7 +1,7 @@
 // Only the kiosk shell and approved static audio live here. Bump RELEASE on every
 // new build, even for a one-file edit, to give the replacement its own cache.
 'use strict';
-const RELEASE = 'ducko-20261229-handover-voice-3';
+const RELEASE = 'ducko-20261229-clarify-4';
 const BASE = new URL('./', self.location.href).href;
 const PREFIX = 'ducko-kiosk:' + BASE + ':';
 const CACHE = PREFIX + RELEASE;
@@ -39,8 +39,11 @@ self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(files)));
 });
 
+self.addEventListener('message', event=>{
+  if(event.data==='ACTIVATE_DUCKO')event.waitUntil(self.skipWaiting());
+});
 self.addEventListener('activate', event => {
-  // Do not skip waiting. Visitors can finish their current tour on the old release.
+  // A manual update only changes the worker after the complete cache is ready.
   event.waitUntil((async () => {
     for (const key of await caches.keys()) {
       if (key.startsWith(PREFIX) && key !== CACHE) await caches.delete(key);

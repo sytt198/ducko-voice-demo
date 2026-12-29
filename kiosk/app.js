@@ -354,9 +354,34 @@
       synth.speak(u);
     };
     closeGap=()=>{stopFaculty();read.onclick=null};
-    if(source==='voice')read.click();
+    if(source==='voice'||source==='choice')read.click();
   }
   window.speechSynthesis?.getVoices();
+  function clarifyVoice(text,source,unavailable){
+    endAuto();cleanup();last='';recentFaculty=null;lastQuestion=text;
+    render('gap','<div class="gap-head"><h1>'+L('你想了解哪一项？','What did you mean?')+'</h1></div>'+
+      '<section class="gap-body" aria-live="polite"></section><div class="toolbar gap-controls">'+
+      button('edit','type',L('改一下','Edit'))+button('faculty','campus',L('查资料','Archive'))+
+      button('listen','mic',L('重新说','Try again'),'yellow')+'</div>');
+    const box=view.querySelector('.gap-body');
+    paragraph(box,(source==='voice'?L('我听到的是：','I heard: '):L('你的问题：','Your question: '))+text,'gap-query');
+    if(unavailable)paragraph(box,L('学院资料暂时无法读取，请联网后重试。','Faculty archive unavailable. Reconnect and retry.'),'gap-detail');
+    const grid=document.createElement('div');
+    grid.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px';
+    box.append(grid);
+    const options=lang==='zh'?['理工学院有哪些专业','理工学院有哪些研究中心','介绍一下实验室','这面墙展示什么','3D打印有哪些材料','参观有什么注意事项']:
+      ['What is this place','What machines are here','What is CMF','Tell me about this wall'];
+    for(const label of options){
+      const b=document.createElement('button');
+      b.textContent=label;b.style.cssText='font-size:clamp(16px,2.2vw,32px);white-space:normal;min-height:48px;padding:.55em';
+      b.onclick=()=>ask(label,'choice');grid.append(b);
+    }
+    const more=document.createElement('button');
+    more.textContent=L('以上都不是，继续用原问题查询','None of these — use my question');
+    more.style.cssText='margin-top:12px;font-size:1em;padding:.55em';
+    more.onclick=()=>ask(text,'confirmed');box.append(more);
+  }
+
   async function ask(text,source='typed'){
 
     const q=spokenQuery(text);
@@ -370,6 +395,10 @@
     if(match.tour)return startTour(0);
     tour=-1;
     const id=match.id||'unknown';
+    const canClarify=source!=='confirmed' && source!=='self-test' && !DuckoGapLog.sensitive(text) && !DuckoDialogueEngine.isRestricted(text);
+    if(canClarify && /^(?:找|查|看看|看一下|我要看|我想查|打开|看|查一下)?(?:资料|材料|学院资料|学校资料|理工学院资料|有哪些资料|资料库|知识库)(?:吧|啊|呢|吗)?$/.test(q)){
+      return clarifyVoice(text,source,false);
+    }
     if(lang==='zh' && source!=='self-test' && !match.end && !match.repeat &&
        (id==='unknown'||/理工学院|理工学园|理工学苑/.test(text)) &&
        !DuckoGapLog.sensitive(text) && !DuckoDialogueEngine.isRestricted(text)){
@@ -382,12 +411,17 @@
          /^(那|那么)?(它|这个专业)?(要|需要)?(读几年|学几年|几年|学多久|学制是什么|什么时候入学|属于哪个系|在哪个系)$/.test(q)){
         subject=course.类别+course.标题+q;
       }
-      if(data.length)answer=facultyAnswer(subject,data);
+      if(data.length){
+        try{answer=facultyAnswer(subject,data)}catch{answer=null}
+      }
+      if(token===generation && !document.hidden && !answer && canClarify && (source==='voice'||source==='choice'))
+        return clarifyVoice(text,source,!data.length);
       if(token!==generation||document.hidden)return;
       if(answer)return showFacultyAnswer(text,answer,source);
       recentFaculty=null;
     }
     if(source!=='self-test'&&(id==='unknown'||!lookup.has(id)||DuckoGapLog.sensitive(text))){
+      if(canClarify && source==='voice')return clarifyVoice(text,source,false);
       const topic=lookup.get(last)?.title[lang]||'';
       endAuto();cleanup();last='';
       lastQuestion=DuckoGapLog.sensitive(text)?'':text;
@@ -398,7 +432,7 @@
         notice.volume=prefs.volume;notice.playbackRate=prefs.rate;
         notice.play().catch(()=>{});
       }
-      closeGap=DuckoWebHelp.start({view,text,language:lang,input:source,topic,L,button,goBack,resetIdle,pauseActivity});
+      closeGap=DuckoWebHelp.start({view,text,language:lang,input:source==='confirmed'?'voice':source,topic,L,button,goBack,resetIdle,pauseActivity});
       return;
     }
     lastQuestion=text;
@@ -545,7 +579,7 @@
     if(lang==='zh')loadFaculty().catch(()=>{});
     cleanup();tour=-1;const version=generation;
     const example=last.startsWith('cmf_')?L('试试说「按工艺」','Try “What about processes?”'):
-      L('试试问「理工学院有哪些专业」','Try “Tell me about this wall”');
+      L('请说话，例如「理工学院有哪些专业」','Try “Tell me about this wall”');
     const states={
       loading:[L('准备语音识别…','Preparing speech…'),L('正在启动本地识别，请稍候。','Starting local speech recognition…')],
       permission:[L('请允许使用麦克风','Allow microphone access'),L('请在浏览器提示中选择允许。','Choose Allow in the browser prompt.')],
@@ -763,5 +797,19 @@
   if(location.search.includes('measure=1'))measurements();
   if(new URLSearchParams(location.search).get('review')==='1')actions.review();
   if(location.protocol!=='file:' && window.isSecureContext && 'serviceWorker' in navigator)
-    navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>toast(L('离线缓存不可用，请保持联网。','Offline cache unavailable. Stay connected.')));
+    navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(reg=>{
+      function showUpdate(){
+        if(!reg.waiting||!navigator.serviceWorker.controller||$('applyUpdate'))return;
+        const b=document.createElement('button');
+        b.id='applyUpdate';b.textContent=L('更新导览','Update guide');
+        b.style.cssText='position:fixed;top:15%;right:12px;z-index:99;padding:10px;background:#fff;font-size:18px';
+        b.onclick=()=>{
+          navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});
+          reg.waiting?.postMessage('ACTIVATE_DUCKO');
+        };
+        document.body.append(b);
+      }
+      showUpdate();
+      reg.addEventListener('updatefound',()=>reg.installing?.addEventListener('statechange',showUpdate));
+    }).catch(()=>toast(L('离线缓存不可用，请保持联网。','Offline cache unavailable. Stay connected.')));
 })();
