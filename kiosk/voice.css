@@ -18,8 +18,6 @@
 .preferences label{flex:auto;display:flex;align-items:center;gap:.5em;font-size:clamp(17px,2vw,40px);font-weight:700}
 .preferences :is(select,input){flex:auto;color:var(--navy);min-width:65px;border-radius:12px;font:inherit;padding:.22em;min-height:var(--touch);max-width:min(50vw,370px)}
 .preferences input{width:14vw}
-#sheet audio{display:block;width:100%;margin:.25em 0}
-.questionText{font-weight:bold;color:var(--navy)}
 .destinations,.zone-list{flex:1;min-height:0}
 .destinations{grid-template-rows:1fr 1fr}
 .destinations button{flex-direction:column;background:var(--paper);box-shadow:var(--shadow);font-size:clamp(19px,2.6vw,52px);border:none}

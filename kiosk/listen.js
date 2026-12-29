@@ -92,7 +92,6 @@
     if (count < rate / 4) throw new Error('Recording too short');
     show('recognizing');
     const samples=convert(pcm,count,rate);
-    options.onAudio?.(samples);
     const { text } = await engine.transcribe(samples, lang, signal);
     check();
     if (!text?.trim()) throw new Error('No speech recognized');

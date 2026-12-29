@@ -45,15 +45,11 @@
     const entries=context.entries||[];
     // Resolve references before aliases such as "Where is it?".
     if(/^(它在哪里|他在哪里|她在哪里|那在哪|在哪里|在哪|whereisit|whereisthat)$/.test(q)){
-      if(context.knowledge&&last==='knowledge')return {action:'answer',id:'unknown',ask:true};
       return {action:'answer',id:['overview','location'].includes(last)?'location':'unknown'};
     }
     const exact=entries.find(entry=>(entry.questions?.[language]||[]).some(p=>normalize(p)===q));
     if(exact)return {action:'answer',id:exact.id};
-    // A broad keyword match is only a fallback when the knowledge service is on.
-    const match=keywordRoute(q,last,entries);
-    if(context.knowledge&&match.id!=='cmf_wall_narration')match.ask=true;
-    return match;
+    return keywordRoute(q,last,entries);
   }
   function keywordRoute(q,last,entries){
     const followup=cmfFollowups.find(([id,pattern])=>pattern.test(q)&&entries.some(entry=>entry.id===id));

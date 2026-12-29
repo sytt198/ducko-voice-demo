@@ -1,7 +1,7 @@
 // Only the kiosk shell and approved static audio live here. Bump RELEASE on every
 // new build, even for a one-file edit, to give the replacement its own cache.
 'use strict';
-const RELEASE = 'v5-welcome-photos';
+const RELEASE = 'ducko-20261229';
 const BASE = new URL('./', self.location.href).href;
 const PREFIX = 'ducko-kiosk:' + BASE + ':';
 const CACHE = PREFIX + RELEASE;
@@ -12,11 +12,10 @@ const shell = [
   'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
   'studio.js','studio.css','guide.js','voice.css','samples.js',
   'vendor/vosk-browser/dist/vosk.js','models-browser/manifest.json?delivery=browser-v2',
-  'classic/classic.css','classic/classic.js','classic/index.html','classic/interaction.css',
-  'classic/interaction.js','classic/samples.js','classic/audio/check/question.wav','classic/audio/check/followup.wav'
+  'audio/check/question.wav','audio/check/followup.wav'
 ];
 for(const file of ['calm','warm','happy','english','english-calm','english-happy']){
-  shell.push('audio/'+file+'.mp3','classic/audio/'+file+'.mp3');
+  shell.push('audio/'+file+'.mp3');
 }
 const ids = [
   'abilities', 'cmf_abs_vs_tpu', 'cmf_additive_materials', 'cmf_anodizing_vs_plating',
@@ -74,14 +73,13 @@ async function audioRange(response, header) {
 
 self.addEventListener('fetch', event => {
   const req = event.request;
-  if (req.method !== 'GET' || req.headers.has('Authorization') || req.headers.has('X-Ducko-Access')) return;
+  if (req.method !== 'GET' || req.headers.has('Authorization')) return;
   // No runtime writes. A page URL may select a station, but its query is never
   // used as a cache key. Other paths and requests pass through untouched.
   let key = req.url;
   if (req.mode === 'navigate') {
     const page = key.split('?')[0];
-    if(page===BASE+'classic/index.html'||page===BASE+'classic/')key=BASE+'classic/index.html';
-    else if(page===BASE||page===BASE+'index.html')key=BASE+'index.html';
+    if(page===BASE||page===BASE+'index.html')key=BASE+'index.html';
     else return;
   }
   if (!assets.has(key)) return;

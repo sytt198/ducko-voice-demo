@@ -34,8 +34,8 @@
   const button = (action,i,label,cls='')=>'<button data-action="'+action+'" class="'+cls+'">'+icon(i)+label+'</button>';
   const modal=$('modal'), view=$('view');
   let lang='zh', page='home', last='', group=0, recording='', audio=null, idle, generation=0, toastTimer;
-  let autoUntil=0,autoTimer=0,relisten=0,lastQuestion='',lastClip='',zone=-1,topic=-1,tour=-1;
-  let history=[],metrics=[];
+  let autoUntil=0,autoTimer=0,relisten=0,lastQuestion='',zone=-1,topic=-1,tour=-1;
+  const metrics=[];
   const trail=[];
   // Store destinations only. Resuming a screen must not reopen a mic or start a recording.
   function remember(viaMenu=false){
@@ -199,14 +199,13 @@
     input.focus();
   }
   function ask(text,source='typed'){
-    const match=DuckoDialogueEngine.route(text,lang,{entries,lastId:last,knowledge:false});
+    const match=DuckoDialogueEngine.route(text,lang,{entries,lastId:last});
     if(match.action==='stop'||match.action==='empty') return questions();
     if(match.end)endAuto();
     if(match.tour)return startTour(0);
     tour=-1;
     const id=match.id||'unknown';
     lastQuestion=text;
-    history.push({text,id,lang});if(history.length>16)history.shift();
     sessionEvent(source,id);
     player(id,match.rate||prefs.rate,{question:text,converse:source==='voice'&&!match.end});
   }
@@ -297,9 +296,7 @@
     refreshPlayer(a);if(autoplay)play(a);
   }
   function clearVisitor(){
-    lastQuestion='';history=[];
-    if(lastClip)URL.revokeObjectURL(lastClip);
-    lastClip='';
+    lastQuestion='';
   }
   function endAuto(){
     autoUntil=0;clearTimeout(relisten);clearInterval(autoTimer);
@@ -360,11 +357,6 @@
       $('bars').style.setProperty('--level',level.toFixed(2));
       $('micTime').textContent=Math.max(0,15-Math.floor(time))+' s';
     };
-    const onAudio=samples=>{
-      if(version!==generation)return;
-      if(lastClip)URL.revokeObjectURL(lastClip);
-      lastClip=Guide.wavURL(samples);
-    };
     try{
       const result=await mic.start(lang,status=>{
         if(version!==generation)return;
@@ -378,7 +370,7 @@
           (active?button('finish','check',L('说完了','Done'),'yellow'):button('end','close',L('取消','Cancel')))+
           '</div>');
         updateLoop();
-      },{...prefs,onLevel,onProgress,onAudio});
+      },{...prefs,onLevel,onProgress});
       if(version===generation)ask(result,'voice');
     }catch(e){
       if(version!==generation)return;
@@ -414,24 +406,6 @@
       button('type','type',L('文字提问','Type instead'))+
       button('settings','gear',L('语音设置','Settings'))+
       button('studio','wave',L('切换音色试听','Try voices'))+'</div>';
-  }
-  function conversation(){
-    const sheet=showModal(L('本次对话','Conversation'));
-    if(!history.length)paragraph(sheet,L('还没有对话。点击语音提问开始。','Tap Ask by voice to begin.'));
-    history.slice().reverse().forEach(turn=>{
-      paragraph(sheet,turn.text,'questionText');
-      paragraph(sheet,lookup.get(turn.id).answer[turn.lang]);
-    });
-    if(lastClip){
-      paragraph(sheet,L('回听最近一次提问','Play the last question'),'hint');
-      const a=document.createElement('audio');a.controls=true;a.src=lastClip;sheet.append(a);
-    }
-    sheet.insertAdjacentHTML('beforeend','<div class="utility">'+button('listen','mic',L('语音提问','Ask by voice'),'yellow')+button('end','again',L('清空并返回','Clear & exit'))+'</div>');
-  }
-  function classic(){
-    endAuto();cleanup();clearVisitor();window.DuckoBrowserASR?.dispose();
-    const relative=window.KIOSK_FILES?'kiosk/classic/index.html':'classic/index.html';
-    location.assign(new URL(relative+'?lang='+lang+(window.KIOSK_FILES?'&single=1':''),location.href));
   }
   function settings(){
     pauseActivity();
@@ -475,7 +449,7 @@
       if(kind==='preload'){
         home();toast(L('中文语音已就绪，点击语音提问即可。','English is ready. Tap Ask by voice.'));return;
       }
-      const file='classic/audio/check/'+(kind==='test'?'question':'followup')+'.wav';
+      const file='audio/check/'+(kind==='test'?'question':'followup')+'.wav';
       const data=await (await fetch(window.KIOSK_FILES?.[file]||file,{signal:controller.signal})).arrayBuffer();
       const ctx=new OfflineAudioContext(1,16000,16000);
       const sample=await ctx.decodeAudioData(data);
@@ -509,7 +483,7 @@
     ask:questions,more:()=>{group=(group+1)%groups.length;questions()},
     type:()=>typeQuestion(),edit:()=>typeQuestion(lastQuestion),listen,
     finish:()=>{if(recording==='listening')mic.finish()},transcript,
-    auto:toggleLoop,end:home,studio:voices,settings,conversation,classic,
+    auto:toggleLoop,end:home,studio:voices,settings,
     measure:measurements,stats:exportStats,guide:()=>showZones(),tour:()=>startTour(0),
     prev:()=>startTour(tour-1),next:()=>startTour(tour+1),
     preload:()=>selfTest('preload'),test:()=>selfTest('test'),follow:()=>selfTest('follow')
@@ -523,7 +497,6 @@
     if(b.dataset.entry){
       if(b.dataset.entry==='tour_start')return startTour(0);
       const entry=lookup.get(b.dataset.entry);
-      history.push({text:b.textContent,id:entry.id,lang});if(history.length>16)history.shift();
       return player(entry.id);
     }
     if(/^zone[0-4]$/.test(action))return showZones(Number(action.slice(-1)));

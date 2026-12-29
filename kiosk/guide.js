@@ -92,15 +92,5 @@
       '<div class="zone-list">'+list+'</div>'+
       '<div class="toolbar">'+back+next+button('listen','mic',L('语音提问','Ask by voice'),'yellow')+'</div>');
   }
-  function wavURL(samples){
-    const buf=new DataView(new ArrayBuffer(44+samples.length*2));
-    function ascii(pos,s){for(let i=0;i<s.length;i++)buf.setUint8(pos+i,s.charCodeAt(i))}
-    ascii(0,'RIFF');buf.setUint32(4,buf.byteLength-8,true);ascii(8,'WAVEfmt ');
-    buf.setUint32(16,16,true);buf.setUint16(20,1,true);buf.setUint16(22,1,true);
-    buf.setUint32(24,16000,true);buf.setUint32(28,32000,true);buf.setUint16(32,2,true);buf.setUint16(34,16,true);
-    ascii(36,'data');buf.setUint32(40,buf.byteLength-44,true);
-    samples.forEach((x,i)=>buf.setInt16(44+i*2,Math.round(Math.max(-1,Math.min(1,x))*32767),true));
-    return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
-  }
-  window.KioskGuide={points,labels,panel,wavURL};
+  window.KioskGuide={points,labels,panel};
 })();
