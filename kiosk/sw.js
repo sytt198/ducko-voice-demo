@@ -1,13 +1,13 @@
 // Only the kiosk shell and approved static audio live here. Bump RELEASE on every
 // new build, even for a one-file edit, to give the replacement its own cache.
 'use strict';
-const RELEASE = 'ducko-20261229-web-review-1';
+const RELEASE = 'ducko-20261229-faculty-1';
 const BASE = new URL('./', self.location.href).href;
 const PREFIX = 'ducko-kiosk:' + BASE + ':';
 const CACHE = PREFIX + RELEASE;
 const shell = [
   'lab.png','campus.jpg','cmf.png','audio/welcome-zh.mp3','audio/welcome-en.mp3',
-  'index.html', 'app.css', 'app.js', 'ducko.png', 'welcome.png', 'dialogue-data.js',
+  'faculty.html', 'faculty-data.json', 'index.html', 'app.css', 'app.js', 'ducko.png', 'welcome.png', 'dialogue-data.js',
   'dialogue-engine.js', 'captions.js', 'browser-asr.js', 'listen.js',
   'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
   'studio.js','studio.css','guide.js','voice.css','samples.js','gap-log.js','web-help.js',
@@ -80,6 +80,7 @@ self.addEventListener('fetch', event => {
   if (req.mode === 'navigate') {
     const page = key.split('?')[0];
     if(page===BASE||page===BASE+'index.html')key=BASE+'index.html';
+    else if(page===BASE+'faculty.html')key=page;
     else return;
   }
   if (!assets.has(key)) return;

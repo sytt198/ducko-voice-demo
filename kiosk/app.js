@@ -421,6 +421,7 @@
       button('ask','chat',L('常见问题','FAQs'))+
       button('type','type',L('文字提问','Type instead'))+
       button('settings','gear',L('语音设置','Settings'))+
+      button('faculty','campus',L('理工学院资料','Faculty (ZH)'))+
       button('studio','wave',L('切换音色试听','Try voices'))+'</div>';
   }
   function settings(){
@@ -495,6 +496,7 @@
     read();window.addEventListener('resize',read);modal.addEventListener('close',()=>window.removeEventListener('resize',read),{once:true});
   }
   const actions={
+    faculty:()=>location.assign('./faculty.html?lang='+lang),
     review:()=>DuckoWebHelp.review({L,showModal,toast}),
     welcome:()=>welcome(),greetingAudio:playGreeting,menu,cmf:()=>player('cmf_wall_narration'),
     play:()=>{if(audio.paused)play(audio);else{audio.pause();refreshPlayer(audio)}},stop:home,
