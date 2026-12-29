@@ -1,5 +1,6 @@
 'use strict';
-(() => {
+(async () => {
+  await window.DuckoVoice.connect();
   const $ = id => document.getElementById(id);
   const entries = window.DUCKO_DIALOGUE.entries;
   const lookup = new Map(entries.map(x=>[x.id,x]));
@@ -103,7 +104,7 @@
     generation++;clearTimeout(relisten);testController?.abort();testController=null;
     if(page==='studio')studio.close();
     mic?.cancel();recording='';
-    if(audio) {const a=audio;audio=null;a.pause();a.removeAttribute('src');a.load()}
+    if(audio) {const a=audio;audio=null;if(a.live)a.destroy();else{a.pause();a.removeAttribute('src');a.load()}}
     if(modal.open) modal.close();
     $('notice').hidden=true;
   }
@@ -231,6 +232,7 @@
       .replace(/(?:三弟|三低|三地|三d|3滴)(?=打印)/g,'3d')
       .replace(/(?:发布实验室|法布实验室|fab拉布)/g,'fablab')
       .replace(/(?:理工学园|理工学苑)/g,'理工学院')
+      .replace(/universityofnottinghamatningbochina$/,'universityofnottinghamningbochina')
       .replace(/(?:谢谢你|谢谢|呀|啊|呢)$/,'');
   }
   function guideMatch(text){
@@ -255,8 +257,9 @@
   let recentFaculty=null;
 
   // Faculty search stays on the device. Only cite records in the shipped snapshot.
-  let facultyLoad, spoken;
+  let facultyLoad;
   function loadFaculty(){
+    if(window.KIOSK_FACULTY)return Promise.resolve(window.KIOSK_FACULTY);
     return facultyLoad ||= fetch('./faculty-data.json',{signal:AbortSignal.timeout?.(6000)})
       .then(r=>{if(!r.ok)throw Error();return r.json()})
       .catch(()=>{facultyLoad=null;return []});
@@ -276,7 +279,7 @@
       const a=parts[0]+(parts[0].length<52&&parts[1]?' '+parts[1]:'');
       return cite(r,a.length>165?a.slice(0,160)+'…':a);
     };
-    const query=q.replace(/理工学院|本学院|学院的|贵院/g,'').replace(/^的/,'').replace(/^(都|一共|总共)/,'').replace(/哪些个/g,'哪些');
+    const query=q.replace(/理工学院|本学院|学院的|贵院/g,'').replace(/^学院/,'').replace(/^的/,'').replace(/^(都|一共|总共)/,'').replace(/哪些个/g,'哪些');
     if(/^(理工学院|学院)(介绍|简介|概况|是什么)?$/.test(q)||q==='介绍理工学院')return brief(find('关于学院'));
     if(/^(谁是)?(理工学院|学院)?的?院长(是谁|叫什么名字|叫什么)?$/.test(q)){
       const r=find('师资力量');
@@ -321,9 +324,6 @@
       }
     }
   }
-  function stopFaculty(){
-    if(spoken){spoken=null;window.speechSynthesis?.cancel()}
-  }
   function showFacultyAnswer(text,{r,a},source,speed=prefs.rate){
     recentFaculty={text,result:{r,a},at:Date.now()};
     cleanup();last='';lastQuestion=text;
@@ -338,25 +338,54 @@
     link.href=r.原文链接;link.target='_blank';link.rel='noopener noreferrer';
     link.textContent='来源 · '+(r.日期||r.采集日期||'')+' '+r.标题+' ↗';body.append(link);
     const note=paragraph(body,'','gap-detail');
-    const synth=window.speechSynthesis;
-    const label=()=>read.textContent=spoken?L('停止朗读','Stop'):L('朗读','Read aloud');
-    label();
-    read.onclick=()=>{
-      clearTimeout(relisten);
-      if(spoken){stopFaculty();label();return}
-      const v=synth?.getVoices().find(x=>x.localService&&/^(zh[-_](CN|Hans)|cmn)/i.test(x.lang));
-      if(!v){endAuto();note.textContent=L('请安装设备的普通话语音包，或稍后点朗读重试。','Install a local Mandarin voice or retry.');return}
-      const u=spoken=new SpeechSynthesisUtterance(a);
-      u.lang='zh-CN';u.voice=v;u.volume=prefs.volume;u.rate=speed;label();note.textContent='';
-      u.onend=()=>{if(spoken!==u)return;spoken=null;label();
-        if(autoUntil>Date.now())relisten=setTimeout(()=>{if(page==='gap'&&!modal.open&&!document.hidden&&autoUntil>Date.now())listen()},480)};
-      u.onerror=()=>{if(spoken===u){endAuto();spoken=null;label();note.textContent='朗读未启动，请点击朗读重试。'}};
-      synth.speak(u);
-    };
-    closeGap=()=>{stopFaculty();read.onclick=null};
-    if(source==='voice')read.click();
+    read.disabled=true;
+    read.textContent='准备语音…';
+    const version=generation;
+    const active=()=>generation===version&&read.isConnected;
+    function textOnly(message='这条资料暂未配孙老师的音频，请阅读上方文字。'){
+      if(!active())return;
+      endAuto();read.disabled=true;read.textContent='仅文字';
+      note.textContent=message;
+    }
+    async function prepare(){
+      const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(a));
+      if(!active())return;
+      const id=Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('');
+      const published=window.DUCKO_FACULTY_AUDIO?.[id];
+      if(!published&&!DuckoVoice.config()?.voice)return textOnly();
+      const track=audio=published?new Audio():DuckoVoice.track({faculty:id});
+      if(published){
+        const path='audio/faculty/'+id+'.mp3';
+        track.src=window.KIOSK_FILES?.[path]||path;
+      }
+      track.volume=prefs.volume;track.playbackRate=speed;
+      read.disabled=false;
+      function update(){
+        if(audio!==track||!active())return;
+        if(track.error)return textOnly(track.httpStatus===429?'未找到孙老师的缓存或合成额度已用完，请看文字。':'孙老师的语音暂不可用，请看文字。');
+        read.textContent=track.ended?'重听':track.paused?'播放':'暂停';
+        note.textContent=track.live&&!track.paused&&!track.ended&&!track.bufferedSeconds?
+          '正在准备孙老师的语音…':'孙老师授权的 AI 合成音色';
+        resetIdle();
+      }
+      function start(){
+        track.play().catch(()=>{if(active()&&audio===track&&!track.error){endAuto();update();note.textContent='请点播放，收听孙老师的讲解。'}});
+        if(track.live)track.loadLive();
+      }
+      read.onclick=()=>{
+        clearTimeout(relisten);
+        if(track.paused||track.ended)start();else track.pause();
+      };
+      for(const event of ['playing','play','pause','ended','error'])track.addEventListener(event,update);
+      track.addEventListener('ended',()=>{
+        if(active()&&audio===track&&autoUntil>Date.now())
+          relisten=setTimeout(()=>{if(active()&&!modal.open&&!document.hidden&&autoUntil>Date.now())listen()},480);
+      });
+      update();
+      if(!modal.open&&!document.hidden)start();
+    }
+    prepare().catch(()=>textOnly());
   }
-  window.speechSynthesis?.getVoices();
   async function ask(text,source='typed'){
 
     const q=spokenQuery(text);
@@ -392,13 +421,13 @@
       endAuto();cleanup();last='';
       lastQuestion=DuckoGapLog.sensitive(text)?'':text;
       render('gap','');
-      if(source==='voice'&&lookup.has('unknown')){
+      if(source==='voice'&&lookup.has('unknown')&&!lookup.get('unknown').audio[lang].live){
         const key=lookup.get('unknown').audio[lang].guide;
         const notice=audio=new Audio(window.KIOSK_FILES?.[key]||key);
         notice.volume=prefs.volume;notice.playbackRate=prefs.rate;
         notice.play().catch(()=>{});
       }
-      closeGap=DuckoWebHelp.start({view,text,language:lang,input:source,topic,L,button,goBack,resetIdle,pauseActivity});
+      closeGap=DuckoWebHelp.start({view,text,language:lang,input:source,topic,L,button,goBack,resetIdle,pauseActivity,playWeb});
       return;
     }
     lastQuestion=text;
@@ -430,27 +459,64 @@
   function refreshPlayer(a){
     if(a!==audio)return;
     const entry=lookup.get(last);
-    const t=a.currentTime,total=Number.isFinite(a.duration)?a.duration:entry.duration[lang];
-    const cues=window.KIOSK_CAPTIONS[last][lang];
+    const t=a.currentTime,total=Number.isFinite(a.duration)?a.duration:entry.duration?.[lang];
+    const cues=a.live?[{t:0,text:entry.answer[lang]}]:window.KIOSK_CAPTIONS[last][lang];
     let n=0;
     while(n+1<cues.length&&cues[n+1].t<=t)n++;
     if($('caption').textContent!==cues[n].text){$('caption').textContent=cues[n].text;fitCaption()}
-    $('elapsed').style.width=Math.min(100,100*t/total)+'%';
-    $('clock').textContent=clock(t)+' / '+clock(total);
-    const state=a.error?'error':a.ended?'ended':a.paused?'paused':'playing';
+    $('elapsed').style.width=(total?Math.min(100,100*t/total):0)+'%';
+    $('clock').textContent=clock(t)+' / '+(total?clock(total):'–:––');
+    const state=a.error?'error':a.ended?'ended':a.paused?'paused':a.live&&!a.bufferedSeconds?'loading':'playing';
     if($('playState').dataset.status===state)return;
     $('playState').dataset.status=state;
     $('playState').textContent={
       error:L('音频不可用','Audio unavailable'),ended:L('讲解结束','Finished'),
       paused:L('已暂停','Paused'),playing:autoUntil?L('连续对话中','Continuous'):L('本地知识库','Local guide')
     }[state];
-    $('play').innerHTML=state==='playing'?icon('pause')+L('暂停','Pause'):
+    if(a.live){
+      if(state==='error'){
+        endAuto();a.pause();
+        $('playState').textContent=a.httpStatus===429?L('合成额度已用完','Limit reached'):L('语音未完成，请看文字','Audio unavailable. Read the text.');
+        $('play').disabled=true;$('play').innerHTML=icon('speaker')+L('暂无语音','No audio');
+        return;
+      }
+      if(state==='loading')$('playState').textContent=L('正在准备声音…','Preparing audio…');
+      if(state==='playing')$('playState').textContent=a.mode==='cache'?L('本地语音缓存','Cached voice'):L('实时合成 · 孙老师','Live AI voice');
+    }
+    $('play').innerHTML=['playing','loading'].includes(state)?icon('pause')+L('暂停','Pause'):
       state==='ended'?icon('again')+L('重播','Replay'):icon('play')+L('播放','Play');
     resetIdle();
   }
   function play(a){
     if(a.ended)a.currentTime=0;
     a.play().catch(()=>{if(a===audio){refreshPlayer(a);toast(L('请点播放，或查看讲解全文。','Tap Play or read the full text.'))}});
+    if(a.live)a.loadLive();
+  }
+  function playWeb(ticket,button){
+    if(audio){audio.pause();if(audio.live)audio.destroy()}
+    const a=audio=DuckoVoice.track({ticket});
+    a.volume=prefs.volume;a.playbackRate=prefs.rate;
+    let previous;
+    function update(){
+      if(audio!==a)return;
+      const state=a.error?'error':a.ended?'ended':a.paused?'paused':!a.bufferedSeconds?'loading':'playing';
+      if(state===previous)return;
+      previous=state;resetIdle();
+      if(a.error){a.pause();button.disabled=true}
+      button.dataset.status=state;
+      button.textContent={
+        error:a.httpStatus===429?L('合成额度已用完，请看文字','Limit reached · read below'):L('播报不可用，请看文字','Audio unavailable · read below'),
+        ended:L('重听网页结果','Replay web result'),paused:L('播放网页结果','Play web result'),
+        loading:L('正在准备声音…','Preparing audio…'),playing:L('暂停播报','Pause narration')
+      }[state];
+    }
+    function start(){
+      a.play().catch(update);
+      a.loadLive();
+    }
+    button.onclick=()=>a.paused?start():a.pause();
+    for(const e of ['timeupdate','playing','play','pause','ended','error'])a.addEventListener(e,update);
+    start();
   }
   function player(id,rate=prefs.rate,{question='',converse=false,station=-1,autoplay=true}={}){
     if(!converse)endAuto();
@@ -480,15 +546,19 @@
       edit.append(line);
       heading.replaceWith(edit);
     }
-    const a=audio=new Audio();a.volume=prefs.volume;
+    const rev=entry.audio[lang].live;
+    const a=audio=rev?DuckoVoice.track({id,language:lang,revision:rev}):new Audio();
+    a.volume=prefs.volume;
+    if(rev)view.querySelector('.speech').classList.add('live-answer');
     a.addEventListener('ended',()=>{
       if(a!==audio||!converse||!autoUntil)return;
       relisten=setTimeout(()=>{if(audio===a&&a.ended&&!document.hidden&&!modal.open&&autoUntil>Date.now())listen()},480);
     });
     a.preload='auto';
-    for(const e of ['timeupdate','play','pause','loadedmetadata','ended','error'])a.addEventListener(e,()=>refreshPlayer(a));
+    for(const e of ['timeupdate','play','pause','playing','loadedmetadata','ended','error'])a.addEventListener(e,()=>refreshPlayer(a));
     const url=entry.audio[lang].guide;
-    a.src=window.KIOSK_FILES?.[url]||url;a.playbackRate=rate;
+    if(!rev)a.src=window.KIOSK_FILES?.[url]||url;
+    a.playbackRate=rate;
     refreshPlayer(a);if(autoplay)play(a);
   }
   function clearVisitor(){
@@ -517,7 +587,6 @@
     toast(L('连续对话已开启，回答结束后自动收音。','The mic will reopen after each answer.'));
   }
   function pauseActivity(){
-    stopFaculty();if($('readFaculty'))$('readFaculty').textContent=L('朗读','Read aloud');
     endAuto();
     if(page==='listen')questions();
     if(audio&&!audio.paused)audio.pause();
@@ -620,7 +689,9 @@
       button('follow','chat',L('自检追问','Test follow-up'))+
       button('stats','text',L('导出统计','Export stats'))+
       button('measure','expand',L('尺寸检查','Screen size'))+'</div>';
-    paragraph(sheet,L('导览使用孙老师授权的合成音色，学院资料使用设备普通话语音。互联网搜索仅显示文字与来源。提问后停顿约 1.4 秒，或点「说完了」。自检使用中文示例，不开启麦克风。','Guide answers use the authorised Sun voice. Faculty excerpts use local Mandarin speech. Web results are shown as text with sources. Pause for 1.4 seconds or tap Done. Tests use Chinese samples without microphone access.'),'hint');
+    paragraph(sheet,DuckoVoice.config()?.webVoice?
+      L('实时语音已开启。优先播放已有录音。联网结果经同意后先声明来源，再用孙老师的 AI 音色朗读。','Live voice is on. Existing clips are preferred. Online results are introduced as web content before narration.'):
+      L('问答只使用孙老师授权的合成音色。未配音的资料显示文字。互联网搜索仅显示文字与来源。提问后停顿约 1.4 秒，或点「说完了」。自检使用中文示例，不开启麦克风。','Answers use only the authorised Sun voice. Unvoiced entries are text only. Web results are shown as text with sources. Pause for 1.4 seconds or tap Done. Tests use Chinese samples without microphone access.'),'hint');
     sheet.insertAdjacentHTML('beforeend','<p class="hint">'+L('校园摄影','Campus photo')+' · <a href="https://commons.wikimedia.org/wiki/File%3ATrent_Building_%28TRENT%29_of_the_University_of_Nottingham_Ningbo_China%2C_photographed_outside_the_campus_across_Nottingham_Lake.jpg" target="_blank" rel="noopener noreferrer">Trent Building, UNNC — 源義信</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · Wikimedia Commons</p>');
     const device=$('device');
     $('speed').value=String(prefs.rate);
@@ -681,7 +752,16 @@
     read();window.addEventListener('resize',read);modal.addEventListener('close',()=>window.removeEventListener('resize',read),{once:true});
   }
   const actions={
-    faculty:()=>location.assign('./faculty.html?lang='+lang),
+    faculty:()=>{
+      if(!window.KIOSK_FACULTY_PAGE)return location.assign('./faculty.html?lang='+lang);
+      const sheet=showModal(L('理工学院资料','Faculty (ZH)'));
+      const frame=document.createElement('iframe');
+      frame.title=$('modalTitle').textContent;
+      frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');
+      frame.style.cssText='width:100%;height:62vh;border:0';
+      frame.srcdoc=window.KIOSK_FACULTY_PAGE.replace('id="returnDuck"','id="returnDuck" hidden');
+      sheet.append(frame);
+    },
     review:()=>DuckoWebHelp.review({L,showModal,toast}),
     welcome:()=>welcome(),greetingAudio:playGreeting,menu,cmf:()=>player('cmf_wall_narration'),
     play:()=>{if(audio.paused)play(audio);else{audio.pause();refreshPlayer(audio)}},stop:home,
@@ -750,7 +830,7 @@
   document.addEventListener('pointerdown',resetIdle);
   document.addEventListener('keydown',resetIdle);
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden){stopFaculty();endAuto();audio?.pause();if(page==='listen')questions();if(modal.open)modal.close()}
+    if(document.hidden){endAuto();audio?.pause();if(page==='listen')questions();if(modal.open)modal.close()}
   });
   window.addEventListener('resize',fitCaption);
   let timer;
@@ -762,6 +842,6 @@
   home();
   if(location.search.includes('measure=1'))measurements();
   if(new URLSearchParams(location.search).get('review')==='1')actions.review();
-  if(location.protocol!=='file:' && window.isSecureContext && 'serviceWorker' in navigator)
+  if(!DuckoVoice.config() && location.protocol!=='file:' && window.isSecureContext && 'serviceWorker' in navigator)
     navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>toast(L('离线缓存不可用，请保持联网。','Offline cache unavailable. Stay connected.')));
 })();

@@ -1,16 +1,18 @@
 // Only the kiosk shell and approved static audio live here. Bump RELEASE on every
 // new build, even for a one-file edit, to give the replacement its own cache.
 'use strict';
-const RELEASE = 'ducko-20261229-handover-voice-3';
+const RELEASE = 'ducko-sun-only-1';
+importScripts('./faculty-audio.js');
 const BASE = new URL('./', self.location.href).href;
 const PREFIX = 'ducko-kiosk:' + BASE + ':';
 const CACHE = PREFIX + RELEASE;
 const shell = [
   'lab.png','campus.jpg','cmf.png','audio/welcome-zh.mp3','audio/welcome-en.mp3',
-  'faculty.html', 'faculty-data.json', 'index.html', 'app.css', 'app.js', 'ducko.png', 'welcome.png', 'dialogue-data.js',
+  'faculty.html', 'faculty-data.json', 'faculty-audio.js', 'index.html', 'app.css', 'app.js', 'ducko.png', 'welcome.png', 'dialogue-data.js',
   'dialogue-engine.js', 'captions.js', 'browser-asr.js', 'listen.js',
   'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
   'studio.js','studio.css','guide.js','voice.css','samples.js','gap-log.js','web-help.js',
+  'live-audio.js','live-bridge.js',
   'vendor/vosk-browser/dist/vosk.js','models-browser/manifest.json?delivery=browser-v2',
   'audio/check/question.wav','audio/check/followup.wav'
 ];
@@ -26,6 +28,9 @@ const ids = [
   'cmf_wall_structure', 'cmf_why_matters', 'equipment', 'fab_overview', 'fabrication_tech',
   'farewell', 'location', 'overview', 'research', 'tour_start', 'unknown', 'visit_rules'
 ];
+for(const id of Object.keys(self.DUCKO_FACULTY_AUDIO)){
+  if(/^[a-f0-9]{64}$/.test(id))shell.push('audio/faculty/'+id+'.mp3');
+}
 const assets = new Set(shell.map(name => BASE + name));
 for (const id of ids) for (const lang of ['zh', 'en']) {
   assets.add(BASE + 'audio/guide-v3/' + id + '-' + lang + '-warm.mp3');

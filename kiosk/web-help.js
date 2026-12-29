@@ -56,7 +56,8 @@
     return null;
   }
   async function general(question,language,signal){
-    const r=await fetch('/api/web-search',{...options,method:'POST',headers:{'Content-Type':'application/json'},
+    const r=DuckoVoice.config()?await DuckoVoice.request('web-search',{question,language},signal):
+      await fetch('/api/web-search',{...options,method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({question,language}),signal});
     if(!r.ok)throw new Error('network');
     const data=await r.json();
@@ -67,11 +68,12 @@
       if(u.protocol!=='https:'||u.username||u.password||u.port||!u.hostname.includes('.')||/^\d+\./.test(u.hostname))throw new Error('bad source');
       return {url:u.href,title:String(s.title||u.hostname).slice(0,180)};
     });
-    return {answer:data.answer.slice(0,2600),sources};
+    return {answer:data.answer.slice(0,2600),sources,ticket:data.ticket};
   }
 
-  function start({view,text,language,input,topic,L,button,goBack,resetIdle,pauseActivity}){
+  function start({view,text,language,input,topic,L,button,goBack,resetIdle,pauseActivity,playWeb}){
     const id=log.newId(),at=new Date().toISOString();
+    const live=DuckoVoice.config();
     const sensitive=log.sensitive(text),restricted=DuckoDialogueEngine.isRestricted(text);
     const base={id,at,question:text,language,input,topic};
     let active=true,status='',request=null,server=false,version=0;
@@ -118,6 +120,11 @@
       const method=server?L('百炼联网搜索 · AI 整理','Bailian search · AI summary'):L('维基百科 · 词条摘录','Wikipedia · excerpt');
       if(found){
         add(card,'p',method+' · '+new Date().toLocaleString(language==='zh'?'zh-CN':'en')+' · '+L('未经实验室审核','Not reviewed by FabLab'),'gap-tag');
+        if(live?.webVoice&&result.ticket){
+          const control=add(card,'button',L('准备播报…','Preparing audio…'),'gap-readout');
+          control.dataset.search='readout';
+          playWeb(result.ticket,control);
+        }
         add(card,'p',result.answer,'gap-answer');
         const refs=add(card,'div','','gap-refs');
         for(const [i,s] of result.sources.entries())link(refs,'['+(i+1)+'] '+s.title+' · '+new URL(s.url).hostname,s.url);
@@ -125,6 +132,7 @@
       }else{
         add(card,'p',copy[state],'gap-answer');
         if(!blocked&&!busy&&state!=='offline'){
+          if(live?.webVoice)add(card,'p',L('同意后将通过导览服务检索本题，并将有来源的回答发送给百炼，用孙老师的 AI 音色播报。','If you agree, the guide will search this question and send sourced results to Bailian for narration in the authorised Sun voice.'),'gap-tag');
           add(card,'p',server?L('同意后仅发送本题文字给百炼进行公开网页检索，按量计费，不发送录音。','Allow Bailian to search the web using this question only. Metered use. No audio is sent.'):
             L('同意后仅用本题关键词查询维基百科，不发送录音。百科无法核实校内安排和实时信息。','Allow a Wikipedia search using keywords from this question. No audio is sent. Campus arrangements and live information cannot be verified here.'),'gap-detail');
           if(state==='no_result'&&school.test(text))link(card,L('查看宁波诺丁汉大学官网','Visit the UNNC website'),'https://www.nottingham.edu.cn/');
@@ -138,7 +146,7 @@
           row.insertAdjacentHTML('beforeend',button('ask','chat',L('常见问题','FAQs'))+button('listen','mic',L('语音提问','Ask by voice'),'yellow'));
         }else{
           action(L('暂不联网','No thanks'),()=>{if(status==='local_miss')save('declined');goBack()},'decline');
-          const b=action(state==='offline'?L('重查网络','Check connection'):L('同意联网搜索','Allow search'),
+          const b=action(state==='offline'?L('重查网络','Check connection'):live?.webVoice?L('同意搜索并播报','Search & speak'):L('同意联网搜索','Allow search'),
             ()=>{if(state==='offline'){prepare();return}search()},'allow','blue');
           if(server?.remaining===0){
             b.disabled=true;b.textContent=L('本次额度已用完','Limit reached');
@@ -151,7 +159,7 @@
     async function prepare(){
       if(!navigator.onLine){save('offline');draw('offline');return}
       row.replaceChildren();
-      server=await gateway();
+      server=live?live.search==='qwen':await gateway();
       if(!active)return;
       if(status!=='local_miss')save('local_miss');
       draw('local_miss');
@@ -161,10 +169,10 @@
       pauseActivity();
       if(!navigator.onLine){save('offline');draw('offline');return}
       const controller=request=new AbortController();
-      const timeout=setTimeout(()=>controller.abort(),server?40000:12000);
+      const timeout=setTimeout(()=>controller.abort(),server||live?.webVoice?40000:12000);
       save('searching');draw('searching');
       try{
-        const result=await (server?general:encyclopedia)(text,language,controller.signal);
+        const result=await (server||live?.webVoice?general:encyclopedia)(text,language,controller.signal);
         if(!active||request!==controller)return;
         if(result){save('web',result.answer,result.sources);draw('web',result)}
         else {save('no_result');draw('no_result')}
