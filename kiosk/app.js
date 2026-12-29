@@ -195,18 +195,126 @@
     sheet.innerHTML='<form><input required type="text" maxlength="200" enterkeyhint="send" autocomplete="off" aria-labelledby="modalTitle"><button class="blue">'+L('提问','Ask')+'</button></form>';
     const input=sheet.querySelector('input');
     input.value=value;
-    input.placeholder=L('例如，什么是 CMF？','What does CMF stand for?');
+    input.placeholder=L('例如，理工学院有哪些本科专业？','What does CMF stand for?');
     paragraph(sheet,L('先查本地知识库。未收录的问答留在本机供改进，最长 30 天。联网前会征求同意，请勿输入个人信息。','We check the local guide first. Unanswered questions and replies stay on this device for review for up to 30 days. We ask before searching online. Avoid personal details.'),'hint');
     sheet.querySelector('form').onsubmit=e=>{e.preventDefault();if(input.value.trim()){remember(!$('sheetBack').hidden);ask(input.value.trim())}};
     input.focus();
   }
-  function ask(text,source='typed'){
+  // Faculty search stays on the device. Only cite records in the shipped snapshot.
+  let facultyLoad, spoken;
+  function loadFaculty(){
+    return facultyLoad ||= fetch('./faculty-data.json',{signal:AbortSignal.timeout?.(6000)})
+      .then(r=>{if(!r.ok)throw Error();return r.json()})
+      .catch(()=>{facultyLoad=null;return []});
+  }
+  function facultyAnswer(text,rows){
+    const clean=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+    const q=clean(text).replace(/理工学苑|理工学园/g,'理工学院').replace(/宁波诺丁汉大学|宁诺|请问|能不能|可以|帮我|介绍一下|介绍下|讲讲|说说|我想了解|我想知道|告诉我|一下|呢$|吗$/g,'');
+    if(!q||!rows.length)return;
+    const find=t=>rows.find(r=>r.标题===t);
+    const cite=(r,a)=>r&&a?{r,a}:null;
+    const lines=r=>r.正文.split('\n').map(s=>s.trim()).filter(Boolean);
+    const brief=(r,body=r.正文)=>{
+      const parts=body.split(/[\n]|(?<=[。！？])/).map(x=>x.trim()).filter(x=>x.length>=12&&x!==r.标题&&!/https?:|@/.test(x));
+      if(!parts.length)return;
+      const a=parts[0]+(parts[0].length<52&&parts[1]?' '+parts[1]:'');
+      return cite(r,a.length>165?a.slice(0,160)+'…':a);
+    };
+    const query=q.replace(/理工学院|本学院|学院的|贵院/g,'').replace(/^的/,'').replace(/^(都|一共|总共)/,'').replace(/哪些个/g,'哪些');
+    if(/^(理工学院|学院)(介绍|简介|概况|是什么)?$/.test(q)||q==='介绍理工学院')return brief(find('关于学院'));
+    if(/^(谁是)?(理工学院|学院)?的?院长(是谁|叫什么名字|叫什么)?$/.test(q)){
+      const r=find('师资力量');
+      if(r&&lines(r)[0]==='院长')return cite(r,'根据学院师资页面，理工学院院长是'+lines(r)[1]+'。');
+    }
+    const list=(t,name)=>{const r=find(t);if(r)return cite(r,'学院资料中列出的'+name+'有'+lines(r).join('、')+'。')};
+    if(/^(有|设有|开设了|包括)?(哪些|几个|多少个?)?(系|院系|部门|研究中心|科研中心)(有哪些|有几个|有多少个?)?$/.test(query))
+      return /中心/.test(query)?list('研究中心','研究中心'):list('院系设置','院系');
+    if(/^(科研实力|科研平台|科研情况|研究方向|科研方向|有哪些科研平台)$/.test(query))return brief(find(query.includes('平台')?'科研平台':'科研实力'));
+    const masters=/硕士|研究生|硕博/.test(q);
+    const courses=rows.filter(r=>r.类别===(masters?'硕士专业':'本科专业'));
+    const course=courses.sort((a,b)=>b.标题.length-a.标题.length).find(r=>query.includes(r.标题));
+    if(course&&!/新闻|活动|研究中心|系主任/.test(query)){
+      const l=lines(course),field=k=>l.includes(k)?l[l.indexOf(k)+1]:'';
+      const key=/几年|多久|时长/.test(q)?'学习时长':/入学/.test(q)?'入学时间':/哪个系|院系/.test(q)?'院系':/学制/.test(q)?'学制':'';
+      if(key&&field(key))return cite(course,course.标题+course.类别+'的'+key+'为'+field(key)+'。');
+      if(/学费|分数|录取|排名|奖学金|电话|邮箱|申请|工资/.test(q))return;
+      if((!query.includes(course.标题+'系')&&course.标题.length>2) || query===course.标题 || query.includes(course.标题+'专业')){
+        const desc=course.正文.split(/专业简介|关于课程/)[1];
+        return desc?brief(course,desc):cite(course,course.标题+'，'+['学位','学习时长','入学时间','院系'].filter(field).map(k=>k+'为'+field(k)).join('，')+'。');
+      }
+    }
+    if(/^(有|设有|开设了?|提供|都|的|哪些|什么|几个|多少个?|本科|研究生|授课型|硕士|专业|项目|课程|方向)+$/.test(query)&&/专业|本科|硕士|研究生/.test(query)){
+      return cite(find(masters?'硕博项目':'本科专业'),'资料中收录了'+courses.length+'个'+(masters?'授课型硕士':'本科')+'专业，包括'+courses.map(r=>r.标题).join('、')+'。');
+    }
+    const topic=query.replace(/有哪些|有没有|最近|近期|最新|相关|关于|是什么|什么时候|有什么|怎么介绍|介绍|怎么样|情况|新闻|活动|的/g,'');
+    const kind=query.includes('新闻')?'新闻':query.includes('活动')?'活动':'';
+    if(kind){
+      const r=rows.find(r=>r.类别===kind&&clean(r.标题+r.正文).includes(topic));
+      if(r)return cite(r,'资料中收录的'+kind+'，'+r.日期+'，'+r.标题+'。');
+      return;
+    }
+    if(topic.length<3||/多少钱|在哪|电话|邮箱|什么时候|排名|学费|录取|分数/.test(topic))return;
+    const r=rows.find(x=>clean(x.标题)===topic)||rows.find(x=>clean(x.标题).includes(topic));
+    if(r)return brief(r);
+    if(topic.length>=4){
+      for(const x of rows){
+        const line=x.正文.split(/[\n。！？]/).find(s=>s.length>=12&&s.length<160&&clean(s).includes(topic)&&!/@|https?:/.test(s));
+        if(line)return cite(x,line+'。');
+      }
+    }
+  }
+  function stopFaculty(){
+    if(spoken){spoken=null;window.speechSynthesis?.cancel()}
+  }
+  function showFacultyAnswer(text,{r,a},source){
+    cleanup();last='';lastQuestion=text;
+    render('gap','<div class="gap-head"><h1>'+L('理工学院资料','Faculty archive')+'</h1></div>'+
+      '<section class="gap-body" aria-live="polite"></section><div class="toolbar">'+
+      '<button id="readFaculty"></button>'+button('edit','type',L('修改问题','Edit'))+
+      button('listen','mic',L('继续提问','Ask again'),'yellow')+'</div>');
+    const body=view.querySelector('.gap-body'),read=$('readFaculty');
+    paragraph(body,text,'gap-query');
+    paragraph(body,a);
+    const link=document.createElement('a');
+    link.href=r.原文链接;link.target='_blank';link.rel='noopener noreferrer';
+    link.textContent='来源 · '+(r.日期||r.采集日期||'')+' '+r.标题+' ↗';body.append(link);
+    const note=paragraph(body,'','gap-detail');
+    const synth=window.speechSynthesis;
+    const label=()=>read.textContent=spoken?L('停止朗读','Stop'):L('朗读','Read aloud');
+    label();
+    read.onclick=()=>{
+      clearTimeout(relisten);
+      if(spoken){stopFaculty();label();return}
+      const v=synth?.getVoices().find(x=>x.localService&&/^zh[-_](CN|Hans)/i.test(x.lang));
+      if(!v){note.textContent=L('请安装设备的普通话语音包，或稍后点朗读重试。','Install a local Mandarin voice or retry.');return}
+      const u=spoken=new SpeechSynthesisUtterance(a);
+      u.lang='zh-CN';u.voice=v;u.volume=prefs.volume;u.rate=prefs.rate;label();note.textContent='';
+      u.onend=()=>{if(spoken!==u)return;spoken=null;label();
+        if(autoUntil>Date.now())relisten=setTimeout(()=>{if(page==='gap'&&!modal.open&&!document.hidden&&autoUntil>Date.now())listen()},480)};
+      u.onerror=()=>{if(spoken===u){spoken=null;label();note.textContent='朗读未启动，请点击朗读重试。'}};
+      synth.speak(u);
+    };
+    closeGap=()=>{stopFaculty();read.onclick=null};
+    if(source==='voice')read.click();
+  }
+  window.speechSynthesis?.getVoices();
+  async function ask(text,source='typed'){
+
     const match=DuckoDialogueEngine.route(text,lang,{entries,lastId:last});
     if(match.action==='stop'||match.action==='empty') return questions();
     if(match.end)endAuto();
     if(match.tour)return startTour(0);
     tour=-1;
     const id=match.id||'unknown';
+    if(lang==='zh' && source!=='self-test' && !match.end && !match.repeat &&
+       (id==='unknown'||/理工学院|理工学园|理工学苑/.test(text)) &&
+       !DuckoGapLog.sensitive(text) && !DuckoDialogueEngine.isRestricted(text)){
+      const token=generation;
+      let answer;
+      try{answer=facultyAnswer(text,await loadFaculty())}catch{}
+      if(token!==generation||document.hidden)return;
+      if(answer)return showFacultyAnswer(text,answer,source);
+    }
     if(source!=='self-test'&&(id==='unknown'||!lookup.has(id)||DuckoGapLog.sensitive(text))){
       const topic=lookup.get(last)?.title[lang]||'';
       endAuto();cleanup();last='';
@@ -336,6 +444,7 @@
     toast(L('连续对话已开启，回答结束后自动收音。','The mic will reopen after each answer.'));
   }
   function pauseActivity(){
+    stopFaculty();if($('readFaculty'))$('readFaculty').textContent=L('朗读','Read aloud');
     endAuto();
     if(page==='listen')questions();
     if(audio&&!audio.paused)audio.pause();
@@ -360,6 +469,7 @@
       button('listen','mic',L('重试语音','Try again'),'yellow')+'</div>');
   }
   async function listen(){
+    if(lang==='zh')loadFaculty().catch(()=>{});
     cleanup();tour=-1;const version=generation;
     const states={
       loading:[L('准备语音识别…','Preparing speech…'),L('正在启动本地识别，请稍候。','Starting local speech recognition…')],
@@ -435,7 +545,7 @@
       button('follow','chat',L('自检追问','Test follow-up'))+
       button('stats','text',L('导出统计','Export stats'))+
       button('measure','expand',L('尺寸检查','Screen size'))+'</div>';
-    paragraph(sheet,L('本地回答使用孙老师授权的合成音色。互联网搜索仅显示文字与来源。提问后停顿约 1.4 秒，或点「说完了」。自检使用中文示例，不开启麦克风。','Local answers use the authorised Sun voice. Web results are shown as text with sources. Pause for 1.4 seconds or tap Done. Tests use Chinese samples without microphone access.'),'hint');
+    paragraph(sheet,L('导览使用孙老师授权的合成音色，学院资料使用设备普通话语音。互联网搜索仅显示文字与来源。提问后停顿约 1.4 秒，或点「说完了」。自检使用中文示例，不开启麦克风。','Guide answers use the authorised Sun voice. Faculty excerpts use local Mandarin speech. Web results are shown as text with sources. Pause for 1.4 seconds or tap Done. Tests use Chinese samples without microphone access.'),'hint');
     sheet.insertAdjacentHTML('beforeend','<p class="hint">'+L('校园摄影','Campus photo')+' · <a href="https://commons.wikimedia.org/wiki/File%3ATrent_Building_%28TRENT%29_of_the_University_of_Nottingham_Ningbo_China%2C_photographed_outside_the_campus_across_Nottingham_Lake.jpg" target="_blank" rel="noopener noreferrer">Trent Building, UNNC — 源義信</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · Wikimedia Commons</p>');
     const device=$('device');
     $('speed').value=String(prefs.rate);
@@ -565,7 +675,7 @@
   document.addEventListener('pointerdown',resetIdle);
   document.addEventListener('keydown',resetIdle);
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden){endAuto();audio?.pause();if(page==='listen')questions();if(modal.open)modal.close()}
+    if(document.hidden){stopFaculty();endAuto();audio?.pause();if(page==='listen')questions();if(modal.open)modal.close()}
   });
   window.addEventListener('resize',fitCaption);
   let timer;
