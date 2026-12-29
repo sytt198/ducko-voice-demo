@@ -16,3 +16,8 @@ __pycache__/
 !kiosk/audio/check/followup.wav
 Thumbs.db
 .DS_Store
+ducko-gaps-*.json
+ducko-kiosk-stats.json
+04_未收录问答/
+02_原始资料/
+声音制作/

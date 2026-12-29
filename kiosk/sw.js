@@ -1,7 +1,7 @@
 // Only the kiosk shell and approved static audio live here. Bump RELEASE on every
 // new build, even for a one-file edit, to give the replacement its own cache.
 'use strict';
-const RELEASE = 'ducko-20261229';
+const RELEASE = 'ducko-20261229-web-review-1';
 const BASE = new URL('./', self.location.href).href;
 const PREFIX = 'ducko-kiosk:' + BASE + ':';
 const CACHE = PREFIX + RELEASE;
@@ -10,7 +10,7 @@ const shell = [
   'index.html', 'app.css', 'app.js', 'ducko.png', 'welcome.png', 'dialogue-data.js',
   'dialogue-engine.js', 'captions.js', 'browser-asr.js', 'listen.js',
   'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
-  'studio.js','studio.css','guide.js','voice.css','samples.js',
+  'studio.js','studio.css','guide.js','voice.css','samples.js','gap-log.js','web-help.js',
   'vendor/vosk-browser/dist/vosk.js','models-browser/manifest.json?delivery=browser-v2',
   'audio/check/question.wav','audio/check/followup.wav'
 ];

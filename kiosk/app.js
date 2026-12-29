@@ -37,9 +37,10 @@
   let autoUntil=0,autoTimer=0,relisten=0,lastQuestion='',zone=-1,topic=-1,tour=-1;
   const metrics=[];
   const trail=[];
+  let closeGap;
   // Store destinations only. Resuming a screen must not reopen a mic or start a recording.
   function remember(viaMenu=false){
-    if(page==='listen'||page==='retry')return;
+    if(page==='listen'||page==='retry'||page==='gap')return;
     trail.push({page,zone,topic,group,tour,last,lastQuestion,viaMenu});
     if(trail.length>22)trail.shift();
   }
@@ -98,6 +99,7 @@
     },60000);
   }
   function cleanup(){
+    closeGap?.();closeGap=null;
     generation++;clearTimeout(relisten);testController?.abort();testController=null;
     if(page==='studio')studio.close();
     mic?.cancel();recording='';
@@ -194,7 +196,7 @@
     const input=sheet.querySelector('input');
     input.value=value;
     input.placeholder=L('例如，什么是 CMF？','What does CMF stand for?');
-    paragraph(sheet,L('在内置问答中查找，请勿输入个人信息。','Search the built-in Q&A. Avoid personal details.'),'hint');
+    paragraph(sheet,L('先查本地知识库。未收录的问答留在本机供改进，最长 30 天。联网前会征求同意，请勿输入个人信息。','We check the local guide first. Unanswered questions and replies stay on this device for review for up to 30 days. We ask before searching online. Avoid personal details.'),'hint');
     sheet.querySelector('form').onsubmit=e=>{e.preventDefault();if(input.value.trim()){remember(!$('sheetBack').hidden);ask(input.value.trim())}};
     input.focus();
   }
@@ -205,6 +207,20 @@
     if(match.tour)return startTour(0);
     tour=-1;
     const id=match.id||'unknown';
+    if(source!=='self-test'&&(id==='unknown'||!lookup.has(id)||DuckoGapLog.sensitive(text))){
+      const topic=lookup.get(last)?.title[lang]||'';
+      endAuto();cleanup();last='';
+      lastQuestion=DuckoGapLog.sensitive(text)?'':text;
+      render('gap','');
+      if(source==='voice'&&lookup.has('unknown')){
+        const key=lookup.get('unknown').audio[lang].guide;
+        const notice=audio=new Audio(window.KIOSK_FILES?.[key]||key);
+        notice.volume=prefs.volume;notice.playbackRate=prefs.rate;
+        notice.play().catch(()=>{});
+      }
+      closeGap=DuckoWebHelp.start({view,text,language:lang,input:source,topic,L,button,goBack,resetIdle,pauseActivity});
+      return;
+    }
     lastQuestion=text;
     sessionEvent(source,id);
     player(id,match.rate||prefs.rate,{question:text,converse:source==='voice'&&!match.end});
@@ -221,7 +237,7 @@
     if(lastQuestion)paragraph(sheet,L('提问　','Question  ')+lastQuestion,'hint');
     paragraph(sheet,entry.answer[lang]);
     const sources=entry.sources.map(x=>x.title).join(' · ');
-    paragraph(sheet,L('参考资料','Sources')+'  '+sources,'source');
+    paragraph(sheet,L('本地知识库 · 参考资料','Local guide · Sources')+'  '+sources,'source');
     paragraph(sheet,L('讲解采用经授权的 AI 合成音色。','Narration uses an authorised AI-generated voice.'),'hint');
   }
   const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
@@ -246,7 +262,7 @@
     $('playState').dataset.status=state;
     $('playState').textContent={
       error:L('音频不可用','Audio unavailable'),ended:L('讲解结束','Finished'),
-      paused:L('已暂停','Paused'),playing:autoUntil?L('连续对话中','Continuous'):L('AI 语音讲解','AI narration')
+      paused:L('已暂停','Paused'),playing:autoUntil?L('连续对话中','Continuous'):L('本地知识库','Local guide')
     }[state];
     $('play').innerHTML=state==='playing'?icon('pause')+L('暂停','Pause'):
       state==='ended'?icon('again')+L('重播','Replay'):icon('play')+L('播放','Play');
@@ -348,7 +364,7 @@
     const states={
       loading:[L('准备语音识别…','Preparing speech…'),L('正在启动本地识别，请稍候。','Starting local speech recognition…')],
       permission:[L('请允许使用麦克风','Allow microphone access'),L('请在浏览器提示中选择允许。','Choose Allow in the browser prompt.')],
-      listening:[L('我在听，请说…','I’m listening…'),L('例如，实验室有哪些设备？','Try “What equipment does the lab have?”')],
+      listening:[L('我在听，请说…','I’m listening…'),L('未收录问答留在本机最多 30 天。请勿透露个人信息。','Missed Q&A stays here for up to 30 days. Avoid personal details.')],
       recognizing:[L('正在识别问题…','Recognising speech…'),L('语音在设备上处理。','Processing speech on this device.')]
     };
     const onProgress=info=>{if(version===generation&&recording==='loading'&&$('micHint')&&info.message)$('micHint').textContent=info.message};
@@ -418,7 +434,7 @@
       button('follow','chat',L('自检追问','Test follow-up'))+
       button('stats','text',L('导出统计','Export stats'))+
       button('measure','expand',L('尺寸检查','Screen size'))+'</div>';
-    paragraph(sheet,L('正式讲解和问答固定使用孙老师授权的合成音色。点语音提问后停顿约 1.4 秒，或点「说完了」。自检使用中文示例，不开启麦克风。','Guide answers use the authorised Sun voice. Pause for 1.4 seconds or tap Done. Tests use Chinese samples without accessing the mic.'),'hint');
+    paragraph(sheet,L('本地回答使用孙老师授权的合成音色。互联网搜索仅显示文字与来源。提问后停顿约 1.4 秒，或点「说完了」。自检使用中文示例，不开启麦克风。','Local answers use the authorised Sun voice. Web results are shown as text with sources. Pause for 1.4 seconds or tap Done. Tests use Chinese samples without microphone access.'),'hint');
     sheet.insertAdjacentHTML('beforeend','<p class="hint">'+L('校园摄影','Campus photo')+' · <a href="https://commons.wikimedia.org/wiki/File%3ATrent_Building_%28TRENT%29_of_the_University_of_Nottingham_Ningbo_China%2C_photographed_outside_the_campus_across_Nottingham_Lake.jpg" target="_blank" rel="noopener noreferrer">Trent Building, UNNC — 源義信</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · Wikimedia Commons</p>');
     const device=$('device');
     $('speed').value=String(prefs.rate);
@@ -474,10 +490,12 @@
       paragraph(sheet,L('当前页面','Viewport')+'  '+innerWidth+' × '+innerHeight+' CSS px · DPR '+devicePixelRatio);
       paragraph(sheet,L('首页按钮高度','Main button')+'  '+hot+' px ≈ '+mm(hot)+' mm\n'+L('语言按钮高度','Language button')+'  '+small+' px ≈ '+mm(small)+' mm');
       paragraph(sheet,L('按 8.7 英寸、1340 × 800 原生分辨率估算。请在平板默认缩放下用直尺复核。','Estimated for an 8.7-inch 1340 × 800 panel. Check with a ruler at default zoom.'),'hint');
+      sheet.insertAdjacentHTML('beforeend',button('review','text',L('未收录问答管理','Review missed Q&A')));
     };
     read();window.addEventListener('resize',read);modal.addEventListener('close',()=>window.removeEventListener('resize',read),{once:true});
   }
   const actions={
+    review:()=>DuckoWebHelp.review({L,showModal,toast}),
     welcome:()=>welcome(),greetingAudio:playGreeting,menu,cmf:()=>player('cmf_wall_narration'),
     play:()=>{if(audio.paused)play(audio);else{audio.pause();refreshPlayer(audio)}},stop:home,
     ask:questions,more:()=>{group=(group+1)%groups.length;questions()},
@@ -556,6 +574,7 @@
   if(new URLSearchParams(location.search).get('lang')==='en')lang='en';
   home();
   if(location.search.includes('measure=1'))measurements();
+  if(new URLSearchParams(location.search).get('review')==='1')actions.review();
   if(location.protocol!=='file:' && window.isSecureContext && 'serviceWorker' in navigator)
     navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>toast(L('离线缓存不可用，请保持联网。','Offline cache unavailable. Stay connected.')));
 })();

@@ -140,3 +140,18 @@ dialog::backdrop{background:#10263BB8}
   #sheet form{flex-direction:column}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+.gap-head,.gap-manage{display:flex;align-items:center;gap:var(--gap);flex-wrap:wrap;justify-content:space-between}
+.gap-head h1{font-size:clamp(23px,3vw,60px);line-height:1.2;padding:0}
+.gap-head span,.gap-detail,.gap-refs{font-size:clamp(16px,1.94vw,38px);color:var(--muted)}
+.gap-body{flex:1;min-height:0;overflow-y:auto;overflow-wrap:anywhere;padding:var(--edge);border-radius:var(--radius);background:#fff;box-shadow:var(--shadow)}
+.gap-body p+p,.gap-body a,.gap-manage,#sheet .gap-unlock,#sheet [data-action=review]{margin-top:.65em}
+.gap-query{border-left:.24em solid var(--orange);padding-left:.65em;color:var(--muted)}
+.gap-tag{font-size:.88em;font-weight:700}
+.gap-answer{font-size:1.1em;font-weight:650;line-height:1.48}
+.gap-body a{display:block;color:var(--navy);text-underline-offset:.16em;padding:.3em 0}
+.gap-controls button{font-size:clamp(17px,2.25vw,46px)}
+.gap-controls button:only-child{grid-column:1/-1}
+.gap-controls button:disabled,.gap-manage button:disabled{opacity:.55;cursor:default}
+#sheet .gap-unlock{flex-wrap:wrap}
+#sheet .gap-unlock input{min-width:min(12em,100%);max-width:100%}
+@media(max-height:450px){.gap-body{padding:12px 16px}.gap-answer{font-size:1em}.gap-body p+p{margin-top:.38em}}
