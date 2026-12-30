@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   const ZONES=[
-    {id:'lab',name:['走进实验室','Fab Lab'],desc:['从设计到原型，看看这里能做什么。','Discover how ideas become working prototypes.'],picks:[['fabrication_tech','有哪些制造技术？','What can I make here?'],['research','研究哪些方向？','Research areas'],['visit_rules','参观要注意什么？','Visit tips']]},
+    {id:'lab',name:['走进实验室','Fab Lab'],desc:['从设计到原型，看看这里能做什么。','Discover how ideas become working prototypes.'],picks:[['fabrication_tech','有哪些制造技术？','What can I make here?'],['research','研究哪些方向？','Research areas'],['visit_rules','参观要注意什么？','Visit tips'],['lab_team','实验室团队','The lab team']]},
     {id:'campus',name:['认识校园','Campus'],desc:['先认识学校：成立时间、学院设置，校园在哪里。','Start with the university: founding, schools and campus location.'],picks:[['overview','介绍宁诺','About UNNC'],['location','学校在哪里','Campus location']]},
     {
       id:'cmf',

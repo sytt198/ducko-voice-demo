@@ -203,6 +203,7 @@
   }
   // Map short spoken variants to the original bilingual guide clips.
   const spokenForms={
+    lab_team:[['实验室团队','介绍一下实验室团队','实验室负责人是谁','谁负责实验室','实验室有哪些老师','谁负责这个实验室','谁是实验室负责人','请介绍一下团队'],['The lab team','Who is in charge of the lab','Who runs this lab','Who leads the lab','Tell me about the lab team']],
     fab_overview:[['这里是干嘛的','能介绍一下这个实验室吗','带我了解一下实验室','这是什么地方','你们实验室是干嘛的'],['What is this place','What do you do in this lab']],
     fabrication_tech:[['有哪些设备可以用','这里能做点什么','有什么机器可以用','你们能做什么东西','这里都能做些什么'],['What machines are here','What can I build here']],
     visit_rules:[['参观要注意啥','我能自己操作吗','能不能碰这里的设备','能动手试试吗'],['Can I touch the machines','Can I use the equipment on my own']],
@@ -447,7 +448,8 @@
     paragraph(sheet,entry.answer[lang]);
     const sources=entry.sources.map(x=>x.title).join(' · ');
     paragraph(sheet,L('本地知识库 · 参考资料','Local guide · Sources')+'  '+sources,'source');
-    paragraph(sheet,L('讲解采用经授权的 AI 合成音色。','Narration uses an authorised AI-generated voice.'),'hint');
+    if(entry.duration?.[lang]||entry.audio[lang].live)
+      paragraph(sheet,L('讲解采用经授权的 AI 合成音色。','Narration uses an authorised AI-generated voice.'),'hint');
   }
   const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
   function fitCaption(){
@@ -523,6 +525,9 @@
     cleanup();recentFaculty=null;last=id;tour=station;lastQuestion=question;
     sessionEvent('play',id);
     const entry=lookup.get(id),cmf=id.startsWith('cmf_');
+    const rev=entry.audio[lang].live;
+    const textOnly=!rev&&!entry.duration?.[lang];
+    if(textOnly)endAuto();
     if(cmf&&(group===0||group===4))group=1;
     if(!cmf&&group!==4)group=0;
     const supplementary=tour>=0?
@@ -546,7 +551,15 @@
       edit.append(line);
       heading.replaceWith(edit);
     }
-    const rev=entry.audio[lang].live;
+    if(textOnly){
+      view.querySelector('.speech').classList.add('live-answer');
+      $('caption').textContent=entry.answer[lang];
+      view.querySelector('.meter').textContent=L('本地知识库 · 暂无配音','Local guide · Text only');
+      view.querySelector('.toolbar').innerHTML=button('guide','map',L('分区导览','Explore'))+
+        button('type','edit',L('文字提问','Type'))+supplementary;
+      fitCaption();
+      return;
+    }
     const a=audio=rev?DuckoVoice.track({id,language:lang,revision:rev}):new Audio();
     a.volume=prefs.volume;
     if(rev)view.querySelector('.speech').classList.add('live-answer');

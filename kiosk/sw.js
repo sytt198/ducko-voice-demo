@@ -1,7 +1,7 @@
 // Only the kiosk shell and approved static audio live here. Bump RELEASE on every
 // new build, even for a one-file edit, to give the replacement its own cache.
 'use strict';
-const RELEASE = 'ducko-sun-only-1';
+const RELEASE = 'ducko-20261230-013220438303';
 importScripts('./faculty-audio.js');
 const BASE = new URL('./', self.location.href).href;
 const PREFIX = 'ducko-kiosk:' + BASE + ':';
