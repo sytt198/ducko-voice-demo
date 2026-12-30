@@ -1034,6 +1034,10 @@ window.DUCKO_DIALOGUE = {
         "en": {
           "guide": "audio/guide-v3/lab_team-en-warm.mp3"
         }
+      },
+      "duration": {
+        "zh": 14.37,
+        "en": 13.97
       }
     },
     {

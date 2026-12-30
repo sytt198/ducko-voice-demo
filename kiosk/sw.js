@@ -1,7 +1,7 @@
 // Only the kiosk shell and approved static audio live here. Bump RELEASE on every
 // new build, even for a one-file edit, to give the replacement its own cache.
 'use strict';
-const RELEASE = 'ducko-20261230-013220438303';
+const RELEASE = 'ducko-20261230-014543425757';
 importScripts('./faculty-audio.js');
 const BASE = new URL('./', self.location.href).href;
 const PREFIX = 'ducko-kiosk:' + BASE + ':';
@@ -20,13 +20,37 @@ for(const file of ['calm','warm','happy','english','english-calm','english-happy
   shell.push('audio/'+file+'.mp3');
 }
 const ids = [
-  'abilities', 'cmf_abs_vs_tpu', 'cmf_additive_materials', 'cmf_anodizing_vs_plating',
-  'cmf_definition', 'cmf_delta_e', 'cmf_fabrication_methods', 'cmf_feeding_product_example',
-  'cmf_glass_vs_carbon_nylon', 'cmf_lighting_metamerism', 'cmf_material_categories',
-  'cmf_matte_vs_gloss', 'cmf_physical_sample_comparison', 'cmf_print_layer_lines',
-  'cmf_screen_vs_sample', 'cmf_subtractive_materials', 'cmf_wall_intro', 'cmf_wall_narration',
-  'cmf_wall_structure', 'cmf_why_matters', 'equipment', 'fab_overview', 'fabrication_tech',
-  'farewell', 'location', 'overview', 'research', 'tour_start', 'unknown', 'visit_rules'
+  'abilities',
+  'cmf_abs_vs_tpu',
+  'cmf_additive_materials',
+  'cmf_anodizing_vs_plating',
+  'cmf_definition',
+  'cmf_delta_e',
+  'cmf_fabrication_methods',
+  'cmf_feeding_product_example',
+  'cmf_glass_vs_carbon_nylon',
+  'cmf_lighting_metamerism',
+  'cmf_material_categories',
+  'cmf_matte_vs_gloss',
+  'cmf_physical_sample_comparison',
+  'cmf_print_layer_lines',
+  'cmf_screen_vs_sample',
+  'cmf_subtractive_materials',
+  'cmf_wall_intro',
+  'cmf_wall_narration',
+  'cmf_wall_structure',
+  'cmf_why_matters',
+  'equipment',
+  'fab_overview',
+  'fabrication_tech',
+  'farewell',
+  'lab_team',
+  'location',
+  'overview',
+  'research',
+  'tour_start',
+  'unknown',
+  'visit_rules'
 ];
 for(const id of Object.keys(self.DUCKO_FACULTY_AUDIO)){
   if(/^[a-f0-9]{64}$/.test(id))shell.push('audio/faculty/'+id+'.mp3');

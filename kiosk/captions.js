@@ -1030,6 +1030,36 @@ window.KIOSK_CAPTIONS = {
       }
     ]
   },
+  "lab_team": {
+    "zh": [
+      {
+        "t": 0,
+        "text": "UNNC-FAB 由孙煦教授担任项目总负责人，"
+      },
+      {
+        "t": 5.428,
+        "text": "吴波担任实验室管理人，张尧闰担任实验室助教。"
+      },
+      {
+        "t": 10.274,
+        "text": "如需了解最新分工，请咨询现场工作人员。"
+      }
+    ],
+    "en": [
+      {
+        "t": 0,
+        "text": "UNNC-FAB is led by Project Director Professor Sun Xu, "
+      },
+      {
+        "t": 5.034,
+        "text": "with Wu Bo as laboratory manager and Zhang Yaorun as teaching assistant. "
+      },
+      {
+        "t": 10.382,
+        "text": "Please ask the staff on site for the latest roles."
+      }
+    ]
+  },
   "visit_rules": {
     "zh": [
       {
